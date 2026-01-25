@@ -41,6 +41,9 @@ namespace Types {
     gradientStops?: Array<{ position: number; color: NodeColor }>;
     gradientTransform?: [[number, number, number], [number, number, number]];
     opacity?: number;
+    // Image fill properties
+    imageUrl?: string; // URL to fetch image from
+    scaleMode?: "FILL" | "FIT" | "CROP" | "TILE";
   }
 
   export interface NodeStyle {
@@ -68,6 +71,12 @@ namespace Types {
     letterSpacing?: number;
     textAlign?: string;
     color?: NodeColor;
+    // Enhanced text properties
+    textDecoration?: "NONE" | "UNDERLINE" | "STRIKETHROUGH";
+    textCase?: "ORIGINAL" | "UPPER" | "LOWER" | "TITLE";
+    paragraphSpacing?: number;
+    textAutoResize?: "NONE" | "WIDTH_AND_HEIGHT" | "HEIGHT" | "TRUNCATE";
+    verticalAlign?: "TOP" | "CENTER" | "BOTTOM";
   }
 
   // Auto Layout configuration for frames

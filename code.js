@@ -108,6 +108,26 @@ var Converters;
     }
     Converters.convertBackground = convertBackground;
     /**
+     * Converts image URL to Figma ImagePaint (async)
+     */
+    async function convertImageFill(bg) {
+        if (bg.type !== "IMAGE" || !bg.imageUrl)
+            return null;
+        try {
+            const image = await figma.createImageAsync(bg.imageUrl);
+            return {
+                type: "IMAGE",
+                imageHash: image.hash,
+                scaleMode: bg.scaleMode || "FILL",
+            };
+        }
+        catch (error) {
+            console.warn(`Failed to load image: ${bg.imageUrl}`, error);
+            return null;
+        }
+    }
+    Converters.convertImageFill = convertImageFill;
+    /**
      * Converts NodeEffect to Figma Effect
      */
     function convertEffect(effect) {
@@ -164,16 +184,29 @@ var Converters;
 var Creators;
 (function (Creators) {
     /**
-     * Applies common styles to a Figma node
+     * Applies common styles to a Figma node (async for image support)
      */
-    function applyCommonStyles(node, jsonNode) {
+    async function applyCommonStyles(node, jsonNode) {
         var _a;
         const style = jsonNode.style;
         if (!style)
             return;
-        // Apply backgrounds/fills
+        // Apply backgrounds/fills (async for image support)
         if (style.backgrounds && style.backgrounds.length > 0) {
-            node.fills = style.backgrounds.map(Converters.convertBackground);
+            const fills = [];
+            for (const bg of style.backgrounds) {
+                if (bg.type === "IMAGE" && bg.imageUrl) {
+                    const imageFill = await Converters.convertImageFill(bg);
+                    if (imageFill)
+                        fills.push(imageFill);
+                }
+                else {
+                    fills.push(Converters.convertBackground(bg));
+                }
+            }
+            if (fills.length > 0) {
+                node.fills = fills;
+            }
         }
         // Apply stroke
         if (style.stroke) {
@@ -341,7 +374,7 @@ var Creators;
     /**
      * Creates a Figma Frame node
      */
-    function createFrame(jsonNode) {
+    async function createFrame(jsonNode) {
         var _a, _b, _c, _d, _e;
         const frame = figma.createFrame();
         frame.name = jsonNode.name;
@@ -370,14 +403,14 @@ var Creators;
         if (jsonNode.constraints) {
             applyConstraints(frame, jsonNode.constraints);
         }
-        applyCommonStyles(frame, jsonNode);
+        await applyCommonStyles(frame, jsonNode);
         return frame;
     }
     Creators.createFrame = createFrame;
     /**
      * Creates a Figma Rectangle node
      */
-    function createRectangle(jsonNode) {
+    async function createRectangle(jsonNode) {
         const rect = figma.createRectangle();
         rect.name = jsonNode.name;
         rect.x = jsonNode.rect[0] || 0;
@@ -386,7 +419,7 @@ var Creators;
         if (jsonNode.style) {
             applyCornerRadius(rect, jsonNode.style);
         }
-        applyCommonStyles(rect, jsonNode);
+        await applyCommonStyles(rect, jsonNode);
         return rect;
     }
     Creators.createRectangle = createRectangle;
@@ -472,30 +505,68 @@ var Creators;
                 },
             ];
         }
+        // Enhanced text properties
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.textDecoration) {
+            const decorationMap = {
+                NONE: "NONE",
+                UNDERLINE: "UNDERLINE",
+                STRIKETHROUGH: "STRIKETHROUGH",
+            };
+            text.textDecoration = decorationMap[textStyle.textDecoration] || "NONE";
+        }
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.textCase) {
+            const caseMap = {
+                ORIGINAL: "ORIGINAL",
+                UPPER: "UPPER",
+                LOWER: "LOWER",
+                TITLE: "TITLE",
+            };
+            text.textCase = caseMap[textStyle.textCase] || "ORIGINAL";
+        }
+        if ((textStyle === null || textStyle === void 0 ? void 0 : textStyle.paragraphSpacing) !== undefined) {
+            text.paragraphSpacing = textStyle.paragraphSpacing;
+        }
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.textAutoResize) {
+            const resizeMap = {
+                NONE: "NONE",
+                WIDTH_AND_HEIGHT: "WIDTH_AND_HEIGHT",
+                HEIGHT: "HEIGHT",
+                TRUNCATE: "TRUNCATE",
+            };
+            text.textAutoResize = resizeMap[textStyle.textAutoResize] || "NONE";
+        }
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.verticalAlign) {
+            const verticalMap = {
+                TOP: "TOP",
+                CENTER: "CENTER",
+                BOTTOM: "BOTTOM",
+            };
+            text.textAlignVertical = verticalMap[textStyle.verticalAlign] || "TOP";
+        }
         if (jsonNode.rect[2] && jsonNode.rect[3]) {
             text.resize(jsonNode.rect[2], jsonNode.rect[3]);
         }
-        applyCommonStyles(text, jsonNode);
+        await applyCommonStyles(text, jsonNode);
         return text;
     }
     Creators.createText = createText;
     /**
      * Creates a Figma Ellipse node
      */
-    function createEllipse(jsonNode) {
+    async function createEllipse(jsonNode) {
         const ellipse = figma.createEllipse();
         ellipse.name = jsonNode.name;
         ellipse.x = jsonNode.rect[0] || 0;
         ellipse.y = jsonNode.rect[1] || 0;
         ellipse.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
-        applyCommonStyles(ellipse, jsonNode);
+        await applyCommonStyles(ellipse, jsonNode);
         return ellipse;
     }
     Creators.createEllipse = createEllipse;
     /**
      * Creates a Figma Line node
      */
-    function createLine(jsonNode) {
+    async function createLine(jsonNode) {
         var _a, _b;
         const line = figma.createLine();
         line.name = jsonNode.name;
@@ -506,7 +577,7 @@ var Creators;
         if ((_b = (_a = jsonNode.style) === null || _a === void 0 ? void 0 : _a.transform) === null || _b === void 0 ? void 0 : _b.rotation) {
             line.rotation = jsonNode.style.transform.rotation;
         }
-        applyCommonStyles(line, jsonNode);
+        await applyCommonStyles(line, jsonNode);
         return line;
     }
     Creators.createLine = createLine;
@@ -516,15 +587,15 @@ var Creators;
     async function createNode(jsonNode) {
         switch (jsonNode.type) {
             case "frame":
-                return createFrame(jsonNode);
+                return await createFrame(jsonNode);
             case "rectangle":
-                return createRectangle(jsonNode);
+                return await createRectangle(jsonNode);
             case "text":
                 return await createText(jsonNode);
             case "ellipse":
-                return createEllipse(jsonNode);
+                return await createEllipse(jsonNode);
             case "line":
-                return createLine(jsonNode);
+                return await createLine(jsonNode);
             default:
                 throw new Error(`Unknown node type: ${jsonNode.type}`);
         }
@@ -659,7 +730,7 @@ var Validators;
      * Validates a single JSON node
      */
     function validateNode(node, index) {
-        var _a, _b, _c, _d;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j;
         const errors = [];
         const prefix = `nodes[${index}]`;
         // Required fields
@@ -713,6 +784,42 @@ var Validators;
         // Constraints validation
         if (node.constraints) {
             errors.push(...validateConstraints(node.constraints, prefix));
+        }
+        // Enhanced text properties validation
+        if ((_e = node.text) === null || _e === void 0 ? void 0 : _e.textDecoration) {
+            const validDecorations = ["NONE", "UNDERLINE", "STRIKETHROUGH"];
+            if (!validDecorations.includes(node.text.textDecoration)) {
+                errors.push(`${prefix}.text.textDecoration must be one of: ${validDecorations.join(", ")}`);
+            }
+        }
+        if ((_f = node.text) === null || _f === void 0 ? void 0 : _f.textCase) {
+            const validCases = ["ORIGINAL", "UPPER", "LOWER", "TITLE"];
+            if (!validCases.includes(node.text.textCase)) {
+                errors.push(`${prefix}.text.textCase must be one of: ${validCases.join(", ")}`);
+            }
+        }
+        if ((_g = node.text) === null || _g === void 0 ? void 0 : _g.textAutoResize) {
+            const validModes = ["NONE", "WIDTH_AND_HEIGHT", "HEIGHT", "TRUNCATE"];
+            if (!validModes.includes(node.text.textAutoResize)) {
+                errors.push(`${prefix}.text.textAutoResize must be one of: ${validModes.join(", ")}`);
+            }
+        }
+        if ((_h = node.text) === null || _h === void 0 ? void 0 : _h.verticalAlign) {
+            const validAligns = ["TOP", "CENTER", "BOTTOM"];
+            if (!validAligns.includes(node.text.verticalAlign)) {
+                errors.push(`${prefix}.text.verticalAlign must be one of: ${validAligns.join(", ")}`);
+            }
+        }
+        // Image background scaleMode validation
+        if ((_j = node.style) === null || _j === void 0 ? void 0 : _j.backgrounds) {
+            node.style.backgrounds.forEach((bg, bgIndex) => {
+                if (bg.type === "IMAGE" && bg.scaleMode) {
+                    const validModes = ["FILL", "FIT", "CROP", "TILE"];
+                    if (!validModes.includes(bg.scaleMode)) {
+                        errors.push(`${prefix}.style.backgrounds[${bgIndex}].scaleMode must be one of: ${validModes.join(", ")}`);
+                    }
+                }
+            });
         }
         return errors;
     }

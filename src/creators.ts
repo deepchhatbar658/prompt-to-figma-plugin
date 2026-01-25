@@ -2,20 +2,29 @@
 
 namespace Creators {
   /**
-   * Applies common styles to a Figma node
+   * Applies common styles to a Figma node (async for image support)
    */
-  export function applyCommonStyles(
+  export async function applyCommonStyles(
     node: SceneNode & MinimalFillsMixin & MinimalStrokesMixin & BlendMixin,
     jsonNode: Types.JSONNode,
-  ): void {
+  ): Promise<void> {
     const style = jsonNode.style;
     if (!style) return;
 
-    // Apply backgrounds/fills
+    // Apply backgrounds/fills (async for image support)
     if (style.backgrounds && style.backgrounds.length > 0) {
-      (node as GeometryMixin).fills = style.backgrounds.map(
-        Converters.convertBackground,
-      );
+      const fills: Paint[] = [];
+      for (const bg of style.backgrounds) {
+        if (bg.type === "IMAGE" && bg.imageUrl) {
+          const imageFill = await Converters.convertImageFill(bg);
+          if (imageFill) fills.push(imageFill);
+        } else {
+          fills.push(Converters.convertBackground(bg));
+        }
+      }
+      if (fills.length > 0) {
+        (node as GeometryMixin).fills = fills;
+      }
     }
 
     // Apply stroke
@@ -209,7 +218,9 @@ namespace Creators {
   /**
    * Creates a Figma Frame node
    */
-  export function createFrame(jsonNode: Types.JSONNode): FrameNode {
+  export async function createFrame(
+    jsonNode: Types.JSONNode,
+  ): Promise<FrameNode> {
     const frame = figma.createFrame();
     frame.name = jsonNode.name;
     frame.x = jsonNode.rect[0] || 0;
@@ -241,14 +252,16 @@ namespace Creators {
       applyConstraints(frame, jsonNode.constraints);
     }
 
-    applyCommonStyles(frame as any, jsonNode);
+    await applyCommonStyles(frame as any, jsonNode);
     return frame;
   }
 
   /**
    * Creates a Figma Rectangle node
    */
-  export function createRectangle(jsonNode: Types.JSONNode): RectangleNode {
+  export async function createRectangle(
+    jsonNode: Types.JSONNode,
+  ): Promise<RectangleNode> {
     const rect = figma.createRectangle();
     rect.name = jsonNode.name;
     rect.x = jsonNode.rect[0] || 0;
@@ -259,7 +272,7 @@ namespace Creators {
       applyCornerRadius(rect, jsonNode.style);
     }
 
-    applyCommonStyles(rect as any, jsonNode);
+    await applyCommonStyles(rect as any, jsonNode);
     return rect;
   }
 
@@ -349,32 +362,82 @@ namespace Creators {
       ];
     }
 
+    // Enhanced text properties
+    if (textStyle?.textDecoration) {
+      const decorationMap: Record<string, TextDecoration> = {
+        NONE: "NONE",
+        UNDERLINE: "UNDERLINE",
+        STRIKETHROUGH: "STRIKETHROUGH",
+      };
+      text.textDecoration = decorationMap[textStyle.textDecoration] || "NONE";
+    }
+
+    if (textStyle?.textCase) {
+      const caseMap: Record<string, TextCase> = {
+        ORIGINAL: "ORIGINAL",
+        UPPER: "UPPER",
+        LOWER: "LOWER",
+        TITLE: "TITLE",
+      };
+      text.textCase = caseMap[textStyle.textCase] || "ORIGINAL";
+    }
+
+    if (textStyle?.paragraphSpacing !== undefined) {
+      text.paragraphSpacing = textStyle.paragraphSpacing;
+    }
+
+    if (textStyle?.textAutoResize) {
+      const resizeMap: Record<
+        string,
+        "NONE" | "WIDTH_AND_HEIGHT" | "HEIGHT" | "TRUNCATE"
+      > = {
+        NONE: "NONE",
+        WIDTH_AND_HEIGHT: "WIDTH_AND_HEIGHT",
+        HEIGHT: "HEIGHT",
+        TRUNCATE: "TRUNCATE",
+      };
+      text.textAutoResize = resizeMap[textStyle.textAutoResize] || "NONE";
+    }
+
+    if (textStyle?.verticalAlign) {
+      const verticalMap: Record<string, "TOP" | "CENTER" | "BOTTOM"> = {
+        TOP: "TOP",
+        CENTER: "CENTER",
+        BOTTOM: "BOTTOM",
+      };
+      text.textAlignVertical = verticalMap[textStyle.verticalAlign] || "TOP";
+    }
+
     if (jsonNode.rect[2] && jsonNode.rect[3]) {
       text.resize(jsonNode.rect[2], jsonNode.rect[3]);
     }
 
-    applyCommonStyles(text as any, jsonNode);
+    await applyCommonStyles(text as any, jsonNode);
     return text;
   }
 
   /**
    * Creates a Figma Ellipse node
    */
-  export function createEllipse(jsonNode: Types.JSONNode): EllipseNode {
+  export async function createEllipse(
+    jsonNode: Types.JSONNode,
+  ): Promise<EllipseNode> {
     const ellipse = figma.createEllipse();
     ellipse.name = jsonNode.name;
     ellipse.x = jsonNode.rect[0] || 0;
     ellipse.y = jsonNode.rect[1] || 0;
     ellipse.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
 
-    applyCommonStyles(ellipse as any, jsonNode);
+    await applyCommonStyles(ellipse as any, jsonNode);
     return ellipse;
   }
 
   /**
    * Creates a Figma Line node
    */
-  export function createLine(jsonNode: Types.JSONNode): LineNode {
+  export async function createLine(
+    jsonNode: Types.JSONNode,
+  ): Promise<LineNode> {
     const line = figma.createLine();
     line.name = jsonNode.name;
     line.x = jsonNode.rect[0] || 0;
@@ -387,7 +450,7 @@ namespace Creators {
       line.rotation = jsonNode.style.transform.rotation;
     }
 
-    applyCommonStyles(line as any, jsonNode);
+    await applyCommonStyles(line as any, jsonNode);
     return line;
   }
 
@@ -399,15 +462,15 @@ namespace Creators {
   ): Promise<SceneNode> {
     switch (jsonNode.type) {
       case "frame":
-        return createFrame(jsonNode);
+        return await createFrame(jsonNode);
       case "rectangle":
-        return createRectangle(jsonNode);
+        return await createRectangle(jsonNode);
       case "text":
         return await createText(jsonNode);
       case "ellipse":
-        return createEllipse(jsonNode);
+        return await createEllipse(jsonNode);
       case "line":
-        return createLine(jsonNode);
+        return await createLine(jsonNode);
       default:
         throw new Error(`Unknown node type: ${jsonNode.type}`);
     }

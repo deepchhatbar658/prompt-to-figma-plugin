@@ -62,6 +62,27 @@ namespace Converters {
   }
 
   /**
+   * Converts image URL to Figma ImagePaint (async)
+   */
+  export async function convertImageFill(
+    bg: Types.NodeBackground,
+  ): Promise<ImagePaint | null> {
+    if (bg.type !== "IMAGE" || !bg.imageUrl) return null;
+
+    try {
+      const image = await figma.createImageAsync(bg.imageUrl);
+      return {
+        type: "IMAGE",
+        imageHash: image.hash,
+        scaleMode: bg.scaleMode || "FILL",
+      };
+    } catch (error) {
+      console.warn(`Failed to load image: ${bg.imageUrl}`, error);
+      return null;
+    }
+  }
+
+  /**
    * Converts NodeEffect to Figma Effect
    */
   export function convertEffect(effect: Types.NodeEffect): Effect {

@@ -187,6 +187,55 @@ For non-auto-layout frames, control how children resize:
 | `horizontal` | string | `MIN`, `CENTER`, `MAX`, `STRETCH`, `SCALE` | Horizontal constraint |
 | `vertical`   | string | `MIN`, `CENTER`, `MAX`, `STRETCH`, `SCALE` | Vertical constraint   |
 
+### Image Fills (NEW)
+
+Load images from URLs into your designs:
+
+```json
+{
+  "style": {
+    "backgrounds": [
+      {
+        "type": "IMAGE",
+        "imageUrl": "https://picsum.photos/400/300",
+        "scaleMode": "FILL"
+      }
+    ]
+  }
+}
+```
+
+| Property    | Type   | Values                        | Description                  |
+| ----------- | ------ | ----------------------------- | ---------------------------- |
+| `type`      | string | `IMAGE`                       | Must be IMAGE for image fill |
+| `imageUrl`  | string | Valid HTTPS URL               | URL to load image from       |
+| `scaleMode` | string | `FILL`, `FIT`, `CROP`, `TILE` | How image scales in frame    |
+
+### Enhanced Text Properties (NEW)
+
+Additional text formatting options:
+
+```json
+{
+  "text": {
+    "content": "hello world",
+    "textDecoration": "UNDERLINE",
+    "textCase": "UPPER",
+    "paragraphSpacing": 12,
+    "textAutoResize": "HEIGHT",
+    "verticalAlign": "CENTER"
+  }
+}
+```
+
+| Property           | Type   | Values                                           | Description              |
+| ------------------ | ------ | ------------------------------------------------ | ------------------------ |
+| `textDecoration`   | string | `NONE`, `UNDERLINE`, `STRIKETHROUGH`             | Text decoration style    |
+| `textCase`         | string | `ORIGINAL`, `UPPER`, `LOWER`, `TITLE`            | Text case transformation |
+| `paragraphSpacing` | number | >= 0                                             | Space between paragraphs |
+| `textAutoResize`   | string | `NONE`, `WIDTH_AND_HEIGHT`, `HEIGHT`, `TRUNCATE` | Text box resize behavior |
+| `verticalAlign`    | string | `TOP`, `CENTER`, `BOTTOM`                        | Vertical text alignment  |
+
 ## Example
 
 ```json

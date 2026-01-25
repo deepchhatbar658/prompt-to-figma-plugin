@@ -7,6 +7,7 @@
   "documentAccess": "dynamic-page",
   "editorType": ["figma"],
   "networkAccess": {
-    "allowedDomains": ["none"]
+    "allowedDomains": ["*"],
+    "reasoning": "Load images from any URL specified in JSON input to create image fills in designs"
   }
 }

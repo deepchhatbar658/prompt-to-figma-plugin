@@ -198,6 +198,57 @@ namespace Validators {
       errors.push(...validateConstraints(node.constraints, prefix));
     }
 
+    // Enhanced text properties validation
+    if (node.text?.textDecoration) {
+      const validDecorations = ["NONE", "UNDERLINE", "STRIKETHROUGH"];
+      if (!validDecorations.includes(node.text.textDecoration)) {
+        errors.push(
+          `${prefix}.text.textDecoration must be one of: ${validDecorations.join(", ")}`,
+        );
+      }
+    }
+
+    if (node.text?.textCase) {
+      const validCases = ["ORIGINAL", "UPPER", "LOWER", "TITLE"];
+      if (!validCases.includes(node.text.textCase)) {
+        errors.push(
+          `${prefix}.text.textCase must be one of: ${validCases.join(", ")}`,
+        );
+      }
+    }
+
+    if (node.text?.textAutoResize) {
+      const validModes = ["NONE", "WIDTH_AND_HEIGHT", "HEIGHT", "TRUNCATE"];
+      if (!validModes.includes(node.text.textAutoResize)) {
+        errors.push(
+          `${prefix}.text.textAutoResize must be one of: ${validModes.join(", ")}`,
+        );
+      }
+    }
+
+    if (node.text?.verticalAlign) {
+      const validAligns = ["TOP", "CENTER", "BOTTOM"];
+      if (!validAligns.includes(node.text.verticalAlign)) {
+        errors.push(
+          `${prefix}.text.verticalAlign must be one of: ${validAligns.join(", ")}`,
+        );
+      }
+    }
+
+    // Image background scaleMode validation
+    if (node.style?.backgrounds) {
+      node.style.backgrounds.forEach((bg, bgIndex) => {
+        if (bg.type === "IMAGE" && bg.scaleMode) {
+          const validModes = ["FILL", "FIT", "CROP", "TILE"];
+          if (!validModes.includes(bg.scaleMode)) {
+            errors.push(
+              `${prefix}.style.backgrounds[${bgIndex}].scaleMode must be one of: ${validModes.join(", ")}`,
+            );
+          }
+        }
+      });
+    }
+
     return errors;
   }
 

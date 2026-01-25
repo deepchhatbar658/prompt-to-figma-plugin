@@ -1,0 +1,151 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Image & Text Demo",
+      "order": 0,
+      "type": "frame",
+      "rect": [100, 100, 400, 500],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 24,
+        "padding": { "top": 24, "right": 24, "bottom": 24, "left": 24 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 20,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.15 },
+            "offset": { "x": 0, "y": 10 },
+            "radius": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Cover Image",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 352, 200],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "IMAGE",
+            "imageUrl": "https://picsum.photos/400/200",
+            "scaleMode": "FILL"
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+    {
+      "id": 3,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Title",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 352, 32],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "text": {
+        "content": "beautiful landscapes",
+        "fontSize": 24,
+        "fontWeight": "Bold",
+        "textCase": "UPPER",
+        "textAutoResize": "HEIGHT",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 4,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Subtitle",
+      "order": 2,
+      "type": "text",
+      "rect": [0, 0, 352, 24],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "text": {
+        "content": "Click here to learn more",
+        "fontSize": 16,
+        "fontWeight": "Medium",
+        "textDecoration": "UNDERLINE",
+        "color": { "r": 0.29, "g": 0.56, "b": 0.89, "a": 1 }
+      }
+    },
+    {
+      "id": 5,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Description",
+      "order": 3,
+      "type": "text",
+      "rect": [0, 0, 352, 60],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "text": {
+        "content": "Explore stunning natural scenery from around the world. This card demonstrates image fills and enhanced text properties.",
+        "fontSize": 14,
+        "fontWeight": "Regular",
+        "lineHeight": 20,
+        "paragraphSpacing": 8,
+        "textAutoResize": "HEIGHT",
+        "color": { "r": 0.4, "g": 0.4, "b": 0.4, "a": 1 }
+      }
+    },
+    {
+      "id": 6,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Badge",
+      "order": 4,
+      "type": "frame",
+      "rect": [0, 0, 100, 32],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 0,
+        "padding": { "top": 8, "right": 16, "bottom": 8, "left": 16 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 0.9, "g": 0.95, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "depth": 2,
+      "parentId": 6,
+      "name": "Badge Text",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 60, 16],
+      "text": {
+        "content": "featured",
+        "fontSize": 12,
+        "fontWeight": "SemiBold",
+        "textCase": "UPPER",
+        "color": { "r": 0.29, "g": 0.56, "b": 0.89, "a": 1 }
+      }
+    }
+  ]
+}
