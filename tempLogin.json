@@ -1,0 +1,277 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Login Screen",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 375, 812],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.07, "g": 0.07, "b": 0.12, "a": 1 }
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Logo",
+      "order": 0,
+      "type": "ellipse",
+      "rect": [137, 100, 100, 100],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Welcome Title",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 230, 375, 40],
+      "text": {
+        "content": "Welcome Back",
+        "fontSize": 32,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "textAlign": "center",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 4,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Subtitle",
+      "order": 2,
+      "type": "text",
+      "rect": [0, 275, 375, 24],
+      "text": {
+        "content": "Sign in to continue",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "textAlign": "center",
+        "color": { "r": 0.6, "g": 0.6, "b": 0.65, "a": 1 }
+      }
+    },
+    {
+      "id": 5,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Email Input",
+      "order": 3,
+      "type": "frame",
+      "rect": [24, 340, 327, 56],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.12, "g": 0.12, "b": 0.18, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.2, "g": 0.2, "b": 0.28, "a": 1 },
+          "weight": 1
+        }
+      }
+    },
+    {
+      "id": 6,
+      "depth": 2,
+      "parentId": 5,
+      "name": "Email Placeholder",
+      "order": 0,
+      "type": "text",
+      "rect": [16, 18, 200, 20],
+      "text": {
+        "content": "Email address",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "color": { "r": 0.5, "g": 0.5, "b": 0.55, "a": 1 }
+      }
+    },
+    {
+      "id": 7,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Password Input",
+      "order": 4,
+      "type": "frame",
+      "rect": [24, 412, 327, 56],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.12, "g": 0.12, "b": 0.18, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.2, "g": 0.2, "b": 0.28, "a": 1 },
+          "weight": 1
+        }
+      }
+    },
+    {
+      "id": 8,
+      "depth": 2,
+      "parentId": 7,
+      "name": "Password Placeholder",
+      "order": 0,
+      "type": "text",
+      "rect": [16, 18, 200, 20],
+      "text": {
+        "content": "Password",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "color": { "r": 0.5, "g": 0.5, "b": 0.55, "a": 1 }
+      }
+    },
+    {
+      "id": 9,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Forgot Password",
+      "order": 5,
+      "type": "text",
+      "rect": [24, 480, 327, 20],
+      "text": {
+        "content": "Forgot password?",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Medium",
+        "textAlign": "right",
+        "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+      }
+    },
+    {
+      "id": 10,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Sign In Button",
+      "order": 6,
+      "type": "frame",
+      "rect": [24, 540, 327, 56],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 0.4 },
+            "offset": { "x": 0, "y": 8 },
+            "radius": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "depth": 2,
+      "parentId": 10,
+      "name": "Button Text",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 17, 327, 22],
+      "text": {
+        "content": "Sign In",
+        "fontSize": 18,
+        "fontFamily": "Inter",
+        "fontWeight": "SemiBold",
+        "textAlign": "center",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 12,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Divider Line Left",
+      "order": 7,
+      "type": "rectangle",
+      "rect": [24, 640, 130, 1],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.25, "g": 0.25, "b": 0.3, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Or Text",
+      "order": 8,
+      "type": "text",
+      "rect": [154, 632, 67, 18],
+      "text": {
+        "content": "or",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "textAlign": "center",
+        "color": { "r": 0.5, "g": 0.5, "b": 0.55, "a": 1 }
+      }
+    },
+    {
+      "id": 14,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Divider Line Right",
+      "order": 9,
+      "type": "rectangle",
+      "rect": [221, 640, 130, 1],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.25, "g": 0.25, "b": 0.3, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Sign Up Text",
+      "order": 10,
+      "type": "text",
+      "rect": [0, 750, 375, 20],
+      "text": {
+        "content": "Don't have an account? Sign Up",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "textAlign": "center",
+        "color": { "r": 0.6, "g": 0.6, "b": 0.65, "a": 1 }
+      }
+    }
+  ]
+}

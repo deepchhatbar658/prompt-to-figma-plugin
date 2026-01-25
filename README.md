@@ -1,0 +1,196 @@
+# JSON to Design Converter - Figma Plugin
+
+A Figma plugin that converts structured JSON input into Figma design elements with complete styling and hierarchy support.
+
+## Features
+
+- **Multiple Node Types**: Create frames, rectangles, text, ellipses, and lines
+- **Full Styling Support**: Backgrounds, strokes, effects, opacity, blend modes, and more
+- **Hierarchy Building**: Automatic parent-child relationship handling
+- **Validation**: Comprehensive JSON validation with helpful error messages
+- **Premium UI**: Modern, dark-themed interface
+
+## Installation
+
+### Development Setup
+
+1. **Install dependencies**:
+
+   ```bash
+   npm install
+   ```
+
+2. **Build the plugin**:
+
+   ```bash
+   npm run build
+   ```
+
+   Or watch for changes:
+
+   ```bash
+   npm run watch
+   ```
+
+3. **Import into Figma**:
+   - Open Figma Desktop
+   - Go to **Plugins → Development → Import plugin from manifest**
+   - Select the `manifest.json` file from this directory
+
+## JSON Format
+
+```json
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Frame Name",
+      "order": 0,
+      "type": "frame",
+      "rect": [x, y, width, height],
+      "style": { ... },
+      "text": { ... }
+    }
+  ]
+}
+```
+
+### Node Properties
+
+| Property   | Type   | Required | Description                                     |
+| ---------- | ------ | -------- | ----------------------------------------------- |
+| `id`       | number | ✓        | Unique node identifier                          |
+| `depth`    | number | ✓        | Nesting depth (0 = root)                        |
+| `parentId` | number | ✓        | Parent node ID (-1 for root nodes)              |
+| `name`     | string | ✓        | Node name in Figma                              |
+| `order`    | number | ✓        | Sibling order                                   |
+| `type`     | string | ✓        | `frame`, `rectangle`, `text`, `ellipse`, `line` |
+| `rect`     | array  | ✓        | `[x, y, width, height]`                         |
+| `style`    | object |          | Styling options                                 |
+| `text`     | object |          | Text-specific options (for text nodes)          |
+
+### Style Properties
+
+```json
+{
+  "style": {
+    "radius": {
+      "topLeft": 8,
+      "topRight": 8,
+      "bottomLeft": 8,
+      "bottomRight": 8
+    },
+    "backgrounds": [
+      { "type": "SOLID", "color": { "r": 0.29, "g": 0.56, "b": 0.88, "a": 1 } }
+    ],
+    "stroke": {
+      "color": { "r": 0.8, "g": 0.8, "b": 0.8, "a": 1 },
+      "weight": 1
+    },
+    "effects": [
+      {
+        "type": "DROP_SHADOW",
+        "color": { "r": 0, "g": 0, "b": 0, "a": 0.25 },
+        "offset": { "x": 0, "y": 4 },
+        "radius": 8
+      }
+    ],
+    "opacity": 1,
+    "blendMode": "NORMAL",
+    "clipsContent": true
+  }
+}
+```
+
+### Text Properties
+
+```json
+{
+  "text": {
+    "content": "Hello World",
+    "fontSize": 16,
+    "fontFamily": "Inter",
+    "fontWeight": "Medium",
+    "lineHeight": 24,
+    "letterSpacing": 0,
+    "textAlign": "left",
+    "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+  }
+}
+```
+
+## Example
+
+```json
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Card",
+      "order": 0,
+      "type": "frame",
+      "rect": [100, 100, 300, 200],
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.12, "g": 0.12, "b": 0.18, "a": 1 }
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.3 },
+            "offset": { "x": 0, "y": 8 },
+            "radius": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Title",
+      "order": 0,
+      "type": "text",
+      "rect": [20, 20, 260, 32],
+      "text": {
+        "content": "Welcome",
+        "fontSize": 24,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    }
+  ]
+}
+```
+
+## Color Format
+
+All colors use the **0-1 range** (not 0-255):
+
+```json
+{ "r": 0.29, "g": 0.565, "b": 0.886, "a": 1 }
+```
+
+## Supported Effect Types
+
+- `DROP_SHADOW` - External shadow
+- `INNER_SHADOW` - Internal shadow
+- `LAYER_BLUR` - Gaussian blur on layer
+- `BACKGROUND_BLUR` - Blur behind transparent areas
+
+## Supported Blend Modes
+
+`NORMAL`, `DARKEN`, `MULTIPLY`, `COLOR_BURN`, `LIGHTEN`, `SCREEN`, `COLOR_DODGE`, `OVERLAY`, `SOFT_LIGHT`, `HARD_LIGHT`, `DIFFERENCE`, `EXCLUSION`, `HUE`, `SATURATION`, `COLOR`, `LUMINOSITY`
+
+## License
+
+MIT

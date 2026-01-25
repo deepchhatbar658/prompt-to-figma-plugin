@@ -1,0 +1,571 @@
+"use strict";
+// Hierarchy building logic
+var Builders;
+(function (Builders) {
+    /**
+     * Builds a hierarchy of Figma nodes from JSON input
+     */
+    async function buildHierarchy(input) {
+        const sortedNodes = [...input.nodes].sort((a, b) => {
+            if (a.depth !== b.depth)
+                return a.depth - b.depth;
+            return a.order - b.order;
+        });
+        const nodeMap = new Map();
+        const rootNodes = [];
+        for (const jsonNode of sortedNodes) {
+            const figmaNode = await Creators.createNode(jsonNode);
+            nodeMap.set(jsonNode.id, figmaNode);
+            if (jsonNode.parentId === -1 || jsonNode.parentId === 0) {
+                figma.currentPage.appendChild(figmaNode);
+                rootNodes.push(figmaNode);
+            }
+            else {
+                const parent = nodeMap.get(jsonNode.parentId);
+                if (parent && "appendChild" in parent) {
+                    parent.appendChild(figmaNode);
+                    figmaNode.x = jsonNode.rect[0] || 0;
+                    figmaNode.y = jsonNode.rect[1] || 0;
+                }
+                else {
+                    figma.currentPage.appendChild(figmaNode);
+                    rootNodes.push(figmaNode);
+                }
+            }
+        }
+        return { count: sortedNodes.length, rootNodes };
+    }
+    Builders.buildHierarchy = buildHierarchy;
+})(Builders || (Builders = {}));
+// Conversion utilities
+var Converters;
+(function (Converters) {
+    /**
+     * Converts NodeColor to Figma RGB format
+     */
+    function toFigmaColor(color) {
+        return {
+            r: Math.max(0, Math.min(1, color.r)),
+            g: Math.max(0, Math.min(1, color.g)),
+            b: Math.max(0, Math.min(1, color.b)),
+        };
+    }
+    Converters.toFigmaColor = toFigmaColor;
+    /**
+     * Converts NodeColor to Figma RGBA format
+     */
+    function toFigmaRGBA(color) {
+        return Object.assign(Object.assign({}, toFigmaColor(color)), { a: color.a !== undefined ? Math.max(0, Math.min(1, color.a)) : 1 });
+    }
+    Converters.toFigmaRGBA = toFigmaRGBA;
+    /**
+     * Converts NodeBackground to Figma Paint
+     */
+    function convertBackground(bg) {
+        var _a, _b;
+        if (bg.type === "SOLID" && bg.color) {
+            return {
+                type: "SOLID",
+                color: toFigmaColor(bg.color),
+                opacity: (_b = (_a = bg.opacity) !== null && _a !== void 0 ? _a : bg.color.a) !== null && _b !== void 0 ? _b : 1,
+            };
+        }
+        if ((bg.type === "GRADIENT_LINEAR" || bg.type === "GRADIENT_RADIAL") &&
+            bg.gradientStops) {
+            const gradientStops = bg.gradientStops.map((stop) => ({
+                position: stop.position,
+                color: toFigmaRGBA(stop.color),
+            }));
+            return {
+                type: bg.type,
+                gradientStops,
+                gradientTransform: bg.gradientTransform || [
+                    [1, 0, 0],
+                    [0, 1, 0],
+                ],
+            };
+        }
+        // Default to a transparent fill
+        return {
+            type: "SOLID",
+            color: { r: 0, g: 0, b: 0 },
+            opacity: 0,
+        };
+    }
+    Converters.convertBackground = convertBackground;
+    /**
+     * Converts NodeEffect to Figma Effect
+     */
+    function convertEffect(effect) {
+        var _a, _b, _c, _d;
+        const baseEffect = {
+            visible: (_a = effect.visible) !== null && _a !== void 0 ? _a : true,
+        };
+        if (effect.type === "DROP_SHADOW" || effect.type === "INNER_SHADOW") {
+            return Object.assign(Object.assign({}, baseEffect), { type: effect.type, color: effect.color
+                    ? toFigmaRGBA(effect.color)
+                    : { r: 0, g: 0, b: 0, a: 0.25 }, offset: effect.offset || { x: 0, y: 4 }, radius: (_b = effect.radius) !== null && _b !== void 0 ? _b : 4, spread: (_c = effect.spread) !== null && _c !== void 0 ? _c : 0, blendMode: "NORMAL" });
+        }
+        if (effect.type === "LAYER_BLUR" || effect.type === "BACKGROUND_BLUR") {
+            return Object.assign(Object.assign({}, baseEffect), { type: effect.type, radius: (_d = effect.radius) !== null && _d !== void 0 ? _d : 4, blurType: "NORMAL" });
+        }
+        return {
+            type: "LAYER_BLUR",
+            visible: false,
+            radius: 0,
+            blurType: "NORMAL",
+        };
+    }
+    Converters.convertEffect = convertEffect;
+    /**
+     * Maps blend mode string to Figma BlendMode enum
+     */
+    function mapBlendMode(mode) {
+        const modeMap = {
+            PASS_THROUGH: "PASS_THROUGH",
+            NORMAL: "NORMAL",
+            DARKEN: "DARKEN",
+            MULTIPLY: "MULTIPLY",
+            LINEAR_BURN: "LINEAR_BURN",
+            COLOR_BURN: "COLOR_BURN",
+            LIGHTEN: "LIGHTEN",
+            SCREEN: "SCREEN",
+            LINEAR_DODGE: "LINEAR_DODGE",
+            COLOR_DODGE: "COLOR_DODGE",
+            OVERLAY: "OVERLAY",
+            SOFT_LIGHT: "SOFT_LIGHT",
+            HARD_LIGHT: "HARD_LIGHT",
+            DIFFERENCE: "DIFFERENCE",
+            EXCLUSION: "EXCLUSION",
+            HUE: "HUE",
+            SATURATION: "SATURATION",
+            COLOR: "COLOR",
+            LUMINOSITY: "LUMINOSITY",
+        };
+        return modeMap[mode.toUpperCase()] || "NORMAL";
+    }
+    Converters.mapBlendMode = mapBlendMode;
+})(Converters || (Converters = {}));
+// Node creation logic
+var Creators;
+(function (Creators) {
+    /**
+     * Applies common styles to a Figma node
+     */
+    function applyCommonStyles(node, jsonNode) {
+        var _a;
+        const style = jsonNode.style;
+        if (!style)
+            return;
+        // Apply backgrounds/fills
+        if (style.backgrounds && style.backgrounds.length > 0) {
+            node.fills = style.backgrounds.map(Converters.convertBackground);
+        }
+        // Apply stroke
+        if (style.stroke) {
+            if (style.stroke.color) {
+                node.strokes = [
+                    {
+                        type: "SOLID",
+                        color: Converters.toFigmaColor(style.stroke.color),
+                        opacity: (_a = style.stroke.color.a) !== null && _a !== void 0 ? _a : 1,
+                    },
+                ];
+            }
+            if (style.stroke.weight !== undefined) {
+                node.strokeWeight = style.stroke.weight;
+            }
+            if (style.stroke.individualStrokeWeights && "strokeTopWeight" in node) {
+                const weights = style.stroke.individualStrokeWeights;
+                const frameNode = node;
+                if (weights.top !== undefined)
+                    frameNode.strokeTopWeight = weights.top;
+                if (weights.right !== undefined)
+                    frameNode.strokeRightWeight = weights.right;
+                if (weights.bottom !== undefined)
+                    frameNode.strokeBottomWeight = weights.bottom;
+                if (weights.left !== undefined)
+                    frameNode.strokeLeftWeight = weights.left;
+            }
+        }
+        // Apply effects
+        if (style.effects && style.effects.length > 0) {
+            node.effects = style.effects.map(Converters.convertEffect);
+        }
+        // Apply opacity
+        if (style.opacity !== undefined) {
+            node.opacity = style.opacity;
+        }
+        // Apply blend mode
+        if (style.blendMode) {
+            node.blendMode = Converters.mapBlendMode(style.blendMode);
+        }
+        // Apply mask
+        if (style.isMask && "isMask" in node) {
+            node.isMask = true;
+        }
+    }
+    Creators.applyCommonStyles = applyCommonStyles;
+    /**
+     * Applies corner radius to a node
+     */
+    function applyCornerRadius(node, style) {
+        var _a, _b, _c, _d;
+        if (style.radius === undefined)
+            return;
+        if (typeof style.radius === "number") {
+            node.cornerRadius = style.radius;
+        }
+        else {
+            node.topLeftRadius = (_a = style.radius.topLeft) !== null && _a !== void 0 ? _a : 0;
+            node.topRightRadius = (_b = style.radius.topRight) !== null && _b !== void 0 ? _b : 0;
+            node.bottomLeftRadius = (_c = style.radius.bottomLeft) !== null && _c !== void 0 ? _c : 0;
+            node.bottomRightRadius = (_d = style.radius.bottomRight) !== null && _d !== void 0 ? _d : 0;
+        }
+    }
+    Creators.applyCornerRadius = applyCornerRadius;
+    /**
+     * Creates a Figma Frame node
+     */
+    function createFrame(jsonNode) {
+        var _a, _b, _c, _d;
+        const frame = figma.createFrame();
+        frame.name = jsonNode.name;
+        frame.x = jsonNode.rect[0] || 0;
+        frame.y = jsonNode.rect[1] || 0;
+        frame.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
+        if (jsonNode.style) {
+            applyCornerRadius(frame, jsonNode.style);
+            if (jsonNode.style.clipsContent !== undefined) {
+                frame.clipsContent = jsonNode.style.clipsContent;
+            }
+            if (jsonNode.style.padding) {
+                const padding = jsonNode.style.padding;
+                frame.paddingTop = (_a = padding.top) !== null && _a !== void 0 ? _a : 0;
+                frame.paddingRight = (_b = padding.right) !== null && _b !== void 0 ? _b : 0;
+                frame.paddingBottom = (_c = padding.bottom) !== null && _c !== void 0 ? _c : 0;
+                frame.paddingLeft = (_d = padding.left) !== null && _d !== void 0 ? _d : 0;
+            }
+        }
+        applyCommonStyles(frame, jsonNode);
+        return frame;
+    }
+    Creators.createFrame = createFrame;
+    /**
+     * Creates a Figma Rectangle node
+     */
+    function createRectangle(jsonNode) {
+        const rect = figma.createRectangle();
+        rect.name = jsonNode.name;
+        rect.x = jsonNode.rect[0] || 0;
+        rect.y = jsonNode.rect[1] || 0;
+        rect.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
+        if (jsonNode.style) {
+            applyCornerRadius(rect, jsonNode.style);
+        }
+        applyCommonStyles(rect, jsonNode);
+        return rect;
+    }
+    Creators.createRectangle = createRectangle;
+    /**
+     * Creates a Figma Text node
+     */
+    async function createText(jsonNode) {
+        var _a;
+        const text = figma.createText();
+        text.name = jsonNode.name;
+        text.x = jsonNode.rect[0] || 0;
+        text.y = jsonNode.rect[1] || 0;
+        const textStyle = jsonNode.text;
+        const fontFamily = (textStyle === null || textStyle === void 0 ? void 0 : textStyle.fontFamily) || "Inter";
+        const fontWeight = (textStyle === null || textStyle === void 0 ? void 0 : textStyle.fontWeight) || "Regular";
+        let fontStyle = "Regular";
+        if (typeof fontWeight === "number") {
+            if (fontWeight <= 100)
+                fontStyle = "Thin";
+            else if (fontWeight <= 200)
+                fontStyle = "ExtraLight";
+            else if (fontWeight <= 300)
+                fontStyle = "Light";
+            else if (fontWeight <= 400)
+                fontStyle = "Regular";
+            else if (fontWeight <= 500)
+                fontStyle = "Medium";
+            else if (fontWeight <= 600)
+                fontStyle = "SemiBold";
+            else if (fontWeight <= 700)
+                fontStyle = "Bold";
+            else if (fontWeight <= 800)
+                fontStyle = "ExtraBold";
+            else
+                fontStyle = "Black";
+        }
+        else if (typeof fontWeight === "string") {
+            fontStyle = fontWeight;
+        }
+        await figma.loadFontAsync({ family: "Inter", style: "Regular" });
+        text.characters = (textStyle === null || textStyle === void 0 ? void 0 : textStyle.content) || "";
+        let targetFont = { family: fontFamily, style: fontStyle };
+        if (fontFamily !== "Inter" || fontStyle !== "Regular") {
+            try {
+                await figma.loadFontAsync(targetFont);
+                text.fontName = targetFont;
+            }
+            catch (e) {
+                console.warn(`Font "${fontFamily} ${fontStyle}" not found, using Inter Regular`);
+            }
+        }
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.fontSize) {
+            text.fontSize = textStyle.fontSize;
+        }
+        if ((textStyle === null || textStyle === void 0 ? void 0 : textStyle.lineHeight) !== undefined) {
+            if (typeof textStyle.lineHeight === "number") {
+                text.lineHeight = { value: textStyle.lineHeight, unit: "PIXELS" };
+            }
+            else if (typeof textStyle.lineHeight === "object") {
+                text.lineHeight = textStyle.lineHeight;
+            }
+        }
+        if ((textStyle === null || textStyle === void 0 ? void 0 : textStyle.letterSpacing) !== undefined) {
+            text.letterSpacing = { value: textStyle.letterSpacing, unit: "PIXELS" };
+        }
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.textAlign) {
+            const alignMap = {
+                left: "LEFT",
+                center: "CENTER",
+                right: "RIGHT",
+                justify: "JUSTIFIED",
+                justified: "JUSTIFIED",
+            };
+            text.textAlignHorizontal =
+                alignMap[textStyle.textAlign.toLowerCase()] || "LEFT";
+        }
+        if (textStyle === null || textStyle === void 0 ? void 0 : textStyle.color) {
+            text.fills = [
+                {
+                    type: "SOLID",
+                    color: Converters.toFigmaColor(textStyle.color),
+                    opacity: (_a = textStyle.color.a) !== null && _a !== void 0 ? _a : 1,
+                },
+            ];
+        }
+        if (jsonNode.rect[2] && jsonNode.rect[3]) {
+            text.resize(jsonNode.rect[2], jsonNode.rect[3]);
+        }
+        applyCommonStyles(text, jsonNode);
+        return text;
+    }
+    Creators.createText = createText;
+    /**
+     * Creates a Figma Ellipse node
+     */
+    function createEllipse(jsonNode) {
+        const ellipse = figma.createEllipse();
+        ellipse.name = jsonNode.name;
+        ellipse.x = jsonNode.rect[0] || 0;
+        ellipse.y = jsonNode.rect[1] || 0;
+        ellipse.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
+        applyCommonStyles(ellipse, jsonNode);
+        return ellipse;
+    }
+    Creators.createEllipse = createEllipse;
+    /**
+     * Creates a Figma Line node
+     */
+    function createLine(jsonNode) {
+        var _a, _b;
+        const line = figma.createLine();
+        line.name = jsonNode.name;
+        line.x = jsonNode.rect[0] || 0;
+        line.y = jsonNode.rect[1] || 0;
+        const length = jsonNode.rect[2] || 100;
+        line.resize(length, 0);
+        if ((_b = (_a = jsonNode.style) === null || _a === void 0 ? void 0 : _a.transform) === null || _b === void 0 ? void 0 : _b.rotation) {
+            line.rotation = jsonNode.style.transform.rotation;
+        }
+        applyCommonStyles(line, jsonNode);
+        return line;
+    }
+    Creators.createLine = createLine;
+    /**
+     * Factory function to create nodes
+     */
+    async function createNode(jsonNode) {
+        switch (jsonNode.type) {
+            case "frame":
+                return createFrame(jsonNode);
+            case "rectangle":
+                return createRectangle(jsonNode);
+            case "text":
+                return await createText(jsonNode);
+            case "ellipse":
+                return createEllipse(jsonNode);
+            case "line":
+                return createLine(jsonNode);
+            default:
+                throw new Error(`Unknown node type: ${jsonNode.type}`);
+        }
+    }
+    Creators.createNode = createNode;
+})(Creators || (Creators = {}));
+// Main plugin logic
+figma.showUI(__html__, { width: 480, height: 600 });
+figma.ui.onmessage = async (msg) => {
+    if (msg.type === "generate") {
+        try {
+            let input;
+            try {
+                input = JSON.parse(msg.json || "");
+            }
+            catch (e) {
+                figma.ui.postMessage({
+                    type: "error",
+                    message: "Invalid JSON format. Please check your input.",
+                });
+                return;
+            }
+            const validation = Validators.validateJSON(input);
+            if (!validation.valid) {
+                figma.ui.postMessage({
+                    type: "error",
+                    message: "Validation errors:\n• " + validation.errors.join("\n• "),
+                });
+                return;
+            }
+            if (msg.clearSelection) {
+                figma.currentPage.selection = [];
+            }
+            const result = await Builders.buildHierarchy(input);
+            figma.currentPage.selection = result.rootNodes;
+            figma.viewport.scrollAndZoomIntoView(result.rootNodes);
+            figma.ui.postMessage({
+                type: "success",
+                message: `Successfully created ${result.count} node${result.count !== 1 ? "s" : ""}!`,
+            });
+        }
+        catch (error) {
+            figma.ui.postMessage({
+                type: "error",
+                message: `Error: ${error instanceof Error ? error.message : "Unknown error occurred"}`,
+            });
+        }
+    }
+    if (msg.type === "cancel") {
+        figma.closePlugin();
+    }
+};
+// Style-related type definitions
+// Validation logic
+var Validators;
+(function (Validators) {
+    /**
+     * Validates a color object
+     */
+    function validateColor(color, path) {
+        const errors = [];
+        if (!color)
+            return errors;
+        if (typeof color.r !== "number" || color.r < 0 || color.r > 1) {
+            errors.push(`${path}.r must be a number between 0 and 1`);
+        }
+        if (typeof color.g !== "number" || color.g < 0 || color.g > 1) {
+            errors.push(`${path}.g must be a number between 0 and 1`);
+        }
+        if (typeof color.b !== "number" || color.b < 0 || color.b > 1) {
+            errors.push(`${path}.b must be a number between 0 and 1`);
+        }
+        if (color.a !== undefined &&
+            (typeof color.a !== "number" || color.a < 0 || color.a > 1)) {
+            errors.push(`${path}.a must be a number between 0 and 1`);
+        }
+        return errors;
+    }
+    Validators.validateColor = validateColor;
+    /**
+     * Validates a single JSON node
+     */
+    function validateNode(node, index) {
+        var _a, _b, _c, _d;
+        const errors = [];
+        const prefix = `nodes[${index}]`;
+        // Required fields
+        if (typeof node.id !== "number") {
+            errors.push(`${prefix}.id is required and must be a number`);
+        }
+        if (typeof node.depth !== "number") {
+            errors.push(`${prefix}.depth is required and must be a number`);
+        }
+        if (typeof node.parentId !== "number") {
+            errors.push(`${prefix}.parentId is required and must be a number`);
+        }
+        if (typeof node.name !== "string") {
+            errors.push(`${prefix}.name is required and must be a string`);
+        }
+        if (typeof node.order !== "number") {
+            errors.push(`${prefix}.order is required and must be a number`);
+        }
+        // Node type validation
+        const validTypes = ["frame", "rectangle", "text", "ellipse", "line"];
+        if (!validTypes.includes(node.type)) {
+            errors.push(`${prefix}.type must be one of: ${validTypes.join(", ")}`);
+        }
+        // Rect validation
+        if (!Array.isArray(node.rect) || node.rect.length < 4) {
+            errors.push(`${prefix}.rect must be an array with at least 4 elements [x, y, width, height]`);
+        }
+        // Text node validation
+        if (node.type === "text" &&
+            (!node.text || typeof node.text.content !== "string")) {
+            errors.push(`${prefix}.text.content is required for text nodes`);
+        }
+        // Style color validations
+        if ((_b = (_a = node.style) === null || _a === void 0 ? void 0 : _a.stroke) === null || _b === void 0 ? void 0 : _b.color) {
+            errors.push(...validateColor(node.style.stroke.color, `${prefix}.style.stroke.color`));
+        }
+        if ((_c = node.style) === null || _c === void 0 ? void 0 : _c.backgrounds) {
+            node.style.backgrounds.forEach((bg, bgIndex) => {
+                if (bg.color) {
+                    errors.push(...validateColor(bg.color, `${prefix}.style.backgrounds[${bgIndex}].color`));
+                }
+            });
+        }
+        if ((_d = node.text) === null || _d === void 0 ? void 0 : _d.color) {
+            errors.push(...validateColor(node.text.color, `${prefix}.text.color`));
+        }
+        return errors;
+    }
+    Validators.validateNode = validateNode;
+    /**
+     * Validates the entire JSON input
+     */
+    function validateJSON(input) {
+        const errors = [];
+        if (!input || typeof input !== "object") {
+            return { valid: false, errors: ["Input must be a valid JSON object"] };
+        }
+        if (!Array.isArray(input.nodes)) {
+            return { valid: false, errors: ['Input must contain a "nodes" array'] };
+        }
+        if (input.nodes.length === 0) {
+            return { valid: false, errors: ["Nodes array cannot be empty"] };
+        }
+        // Validate each node
+        input.nodes.forEach((node, index) => {
+            errors.push(...validateNode(node, index));
+        });
+        // Check for circular references and missing parents
+        const nodeIds = new Set(input.nodes.map((n) => n.id));
+        input.nodes.forEach((node, index) => {
+            if (node.parentId !== -1 &&
+                node.parentId !== 0 &&
+                !nodeIds.has(node.parentId)) {
+                errors.push(`nodes[${index}].parentId (${node.parentId}) references a non-existent node`);
+            }
+            if (node.parentId === node.id) {
+                errors.push(`nodes[${index}] has circular reference (parentId equals id)`);
+            }
+        });
+        return { valid: errors.length === 0, errors };
+    }
+    Validators.validateJSON = validateJSON;
+})(Validators || (Validators = {}));

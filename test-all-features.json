@@ -1,0 +1,1025 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Complete Test Cases",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 800, 1600],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.95, "g": 0.95, "b": 0.97, "a": 1 }
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+
+    {
+      "id": 100,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Basic Shapes",
+      "order": 0,
+      "type": "text",
+      "rect": [24, 24, 300, 30],
+      "text": {
+        "content": "1. BASIC SHAPES",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 101,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Rectangle - Solid",
+      "order": 1,
+      "type": "rectangle",
+      "rect": [24, 70, 100, 80],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.91, "g": 0.3, "b": 0.24, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 102,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Rectangle - Rounded",
+      "order": 2,
+      "type": "rectangle",
+      "rect": [140, 70, 100, 80],
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.18, "g": 0.8, "b": 0.44, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 103,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Rectangle - Mixed Radius",
+      "order": 3,
+      "type": "rectangle",
+      "rect": [256, 70, 100, 80],
+      "style": {
+        "radius": {
+          "topLeft": 24,
+          "topRight": 0,
+          "bottomLeft": 0,
+          "bottomRight": 24
+        },
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 104,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Ellipse - Circle",
+      "order": 4,
+      "type": "ellipse",
+      "rect": [372, 70, 80, 80],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.61, "g": 0.35, "b": 0.71, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 105,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Ellipse - Oval",
+      "order": 5,
+      "type": "ellipse",
+      "rect": [468, 70, 120, 80],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 1.0, "g": 0.76, "b": 0.03, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 106,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Line - Horizontal",
+      "order": 6,
+      "type": "line",
+      "rect": [604, 110, 150, 0],
+      "style": {
+        "stroke": {
+          "color": { "r": 0.2, "g": 0.2, "b": 0.2, "a": 1 },
+          "weight": 2
+        }
+      }
+    },
+
+    {
+      "id": 200,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Strokes",
+      "order": 10,
+      "type": "text",
+      "rect": [24, 180, 300, 30],
+      "text": {
+        "content": "2. STROKE STYLES",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 201,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Stroke Only",
+      "order": 11,
+      "type": "rectangle",
+      "rect": [24, 220, 100, 80],
+      "style": {
+        "radius": 8,
+        "backgrounds": [],
+        "stroke": {
+          "color": { "r": 0.91, "g": 0.3, "b": 0.24, "a": 1 },
+          "weight": 3
+        }
+      }
+    },
+    {
+      "id": 202,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Fill + Stroke",
+      "order": 12,
+      "type": "rectangle",
+      "rect": [140, 220, 100, 80],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.9, "g": 0.95, "b": 1.0, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 },
+          "weight": 2
+        }
+      }
+    },
+    {
+      "id": 203,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Thick Stroke",
+      "order": 13,
+      "type": "ellipse",
+      "rect": [256, 220, 80, 80],
+      "style": {
+        "backgrounds": [],
+        "stroke": {
+          "color": { "r": 0.61, "g": 0.35, "b": 0.71, "a": 1 },
+          "weight": 6
+        }
+      }
+    },
+
+    {
+      "id": 300,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Text",
+      "order": 20,
+      "type": "text",
+      "rect": [24, 330, 300, 30],
+      "text": {
+        "content": "3. TEXT STYLES",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 301,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Regular",
+      "order": 21,
+      "type": "text",
+      "rect": [24, 370, 200, 24],
+      "text": {
+        "content": "Regular weight text",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "color": { "r": 0.2, "g": 0.2, "b": 0.2, "a": 1 }
+      }
+    },
+    {
+      "id": 302,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Bold",
+      "order": 22,
+      "type": "text",
+      "rect": [24, 400, 200, 24],
+      "text": {
+        "content": "Bold weight text",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.2, "g": 0.2, "b": 0.2, "a": 1 }
+      }
+    },
+    {
+      "id": 303,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Large",
+      "order": 23,
+      "type": "text",
+      "rect": [24, 430, 300, 40],
+      "text": {
+        "content": "Large 32px Heading",
+        "fontSize": 32,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 304,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Colored",
+      "order": 24,
+      "type": "text",
+      "rect": [24, 480, 200, 24],
+      "text": {
+        "content": "Colored text (blue)",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Medium",
+        "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+      }
+    },
+    {
+      "id": 305,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Center",
+      "order": 25,
+      "type": "text",
+      "rect": [300, 370, 200, 24],
+      "text": {
+        "content": "Center aligned",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "textAlign": "center",
+        "color": { "r": 0.2, "g": 0.2, "b": 0.2, "a": 1 }
+      }
+    },
+    {
+      "id": 306,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Right",
+      "order": 26,
+      "type": "text",
+      "rect": [300, 400, 200, 24],
+      "text": {
+        "content": "Right aligned",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "textAlign": "right",
+        "color": { "r": 0.2, "g": 0.2, "b": 0.2, "a": 1 }
+      }
+    },
+    {
+      "id": 307,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Letter Spacing",
+      "order": 27,
+      "type": "text",
+      "rect": [300, 430, 250, 24],
+      "text": {
+        "content": "SPACED OUT TEXT",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Medium",
+        "letterSpacing": 4,
+        "color": { "r": 0.4, "g": 0.4, "b": 0.4, "a": 1 }
+      }
+    },
+    {
+      "id": 308,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Text Weight 600",
+      "order": 28,
+      "type": "text",
+      "rect": [300, 460, 200, 24],
+      "text": {
+        "content": "Weight 600 (SemiBold)",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": 600,
+        "color": { "r": 0.2, "g": 0.2, "b": 0.2, "a": 1 }
+      }
+    },
+
+    {
+      "id": 400,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Effects",
+      "order": 30,
+      "type": "text",
+      "rect": [24, 520, 300, 30],
+      "text": {
+        "content": "4. EFFECTS (Shadows)",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 401,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Shadow Subtle",
+      "order": 31,
+      "type": "rectangle",
+      "rect": [24, 570, 120, 80],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.1 },
+            "offset": { "x": 0, "y": 2 },
+            "radius": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 402,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Shadow Medium",
+      "order": 32,
+      "type": "rectangle",
+      "rect": [164, 570, 120, 80],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.15 },
+            "offset": { "x": 0, "y": 4 },
+            "radius": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": 403,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Shadow Large",
+      "order": 33,
+      "type": "rectangle",
+      "rect": [304, 570, 120, 80],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.2 },
+            "offset": { "x": 0, "y": 8 },
+            "radius": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 404,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Colored Glow",
+      "order": 34,
+      "type": "rectangle",
+      "rect": [444, 570, 120, 80],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 0.5 },
+            "offset": { "x": 0, "y": 8 },
+            "radius": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": 405,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Inner Shadow",
+      "order": 35,
+      "type": "rectangle",
+      "rect": [584, 570, 120, 80],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 0.9, "g": 0.9, "b": 0.9, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "INNER_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.2 },
+            "offset": { "x": 0, "y": 2 },
+            "radius": 6
+          }
+        ]
+      }
+    },
+
+    {
+      "id": 500,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Opacity",
+      "order": 40,
+      "type": "text",
+      "rect": [24, 680, 300, 30],
+      "text": {
+        "content": "5. OPACITY LEVELS",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 501,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Opacity 100%",
+      "order": 41,
+      "type": "rectangle",
+      "rect": [24, 720, 80, 60],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+          }
+        ],
+        "opacity": 1.0
+      }
+    },
+    {
+      "id": 502,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Opacity 75%",
+      "order": 42,
+      "type": "rectangle",
+      "rect": [114, 720, 80, 60],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+          }
+        ],
+        "opacity": 0.75
+      }
+    },
+    {
+      "id": 503,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Opacity 50%",
+      "order": 43,
+      "type": "rectangle",
+      "rect": [204, 720, 80, 60],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+          }
+        ],
+        "opacity": 0.5
+      }
+    },
+    {
+      "id": 504,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Opacity 25%",
+      "order": 44,
+      "type": "rectangle",
+      "rect": [294, 720, 80, 60],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+          }
+        ],
+        "opacity": 0.25
+      }
+    },
+
+    {
+      "id": 600,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Hierarchy",
+      "order": 50,
+      "type": "text",
+      "rect": [24, 810, 400, 30],
+      "text": {
+        "content": "6. NESTED HIERARCHY (Parent-Child)",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 601,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Card Container",
+      "order": 51,
+      "type": "frame",
+      "rect": [24, 850, 320, 180],
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.1 },
+            "offset": { "x": 0, "y": 4 },
+            "radius": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": 602,
+      "depth": 2,
+      "parentId": 601,
+      "name": "Card Header",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 320, 48],
+      "style": {
+        "radius": {
+          "topLeft": 16,
+          "topRight": 16,
+          "bottomLeft": 0,
+          "bottomRight": 0
+        },
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 603,
+      "depth": 3,
+      "parentId": 602,
+      "name": "Header Title",
+      "order": 0,
+      "type": "text",
+      "rect": [16, 14, 200, 20],
+      "text": {
+        "content": "Card Title",
+        "fontSize": 16,
+        "fontFamily": "Inter",
+        "fontWeight": "SemiBold",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 604,
+      "depth": 2,
+      "parentId": 601,
+      "name": "Card Body",
+      "order": 1,
+      "type": "text",
+      "rect": [16, 64, 288, 60],
+      "text": {
+        "content": "This demonstrates nested hierarchy. The card has a header frame with text inside, and body content.",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "lineHeight": 20,
+        "color": { "r": 0.4, "g": 0.4, "b": 0.4, "a": 1 }
+      }
+    },
+    {
+      "id": 605,
+      "depth": 2,
+      "parentId": 601,
+      "name": "Card Button",
+      "order": 2,
+      "type": "frame",
+      "rect": [16, 132, 120, 36],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 606,
+      "depth": 3,
+      "parentId": 605,
+      "name": "Button Label",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 9, 120, 18],
+      "text": {
+        "content": "Action",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "SemiBold",
+        "textAlign": "center",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+
+    {
+      "id": 700,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Gradients",
+      "order": 60,
+      "type": "text",
+      "rect": [24, 1060, 300, 30],
+      "text": {
+        "content": "7. GRADIENT BACKGROUNDS",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 701,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Gradient Linear",
+      "order": 61,
+      "type": "rectangle",
+      "rect": [24, 1100, 160, 100],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.91, "g": 0.3, "b": 0.24, "a": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 702,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Gradient Green-Blue",
+      "order": 62,
+      "type": "rectangle",
+      "rect": [200, 1100, 160, 100],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.18, "g": 0.8, "b": 0.44, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 703,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Gradient Three Colors",
+      "order": 63,
+      "type": "rectangle",
+      "rect": [376, 1100, 160, 100],
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 1.0, "g": 0.76, "b": 0.03, "a": 1 }
+              },
+              {
+                "position": 0.5,
+                "color": { "r": 0.91, "g": 0.3, "b": 0.24, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.61, "g": 0.35, "b": 0.71, "a": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+
+    {
+      "id": 800,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Components",
+      "order": 70,
+      "type": "text",
+      "rect": [24, 1230, 300, 30],
+      "text": {
+        "content": "8. UI COMPONENT PATTERNS",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 801,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Input Field",
+      "order": 71,
+      "type": "frame",
+      "rect": [24, 1270, 280, 48],
+      "style": {
+        "radius": 8,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.98, "g": 0.98, "b": 0.98, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.85, "g": 0.85, "b": 0.85, "a": 1 },
+          "weight": 1
+        }
+      }
+    },
+    {
+      "id": 802,
+      "depth": 2,
+      "parentId": 801,
+      "name": "Input Placeholder",
+      "order": 0,
+      "type": "text",
+      "rect": [12, 14, 200, 20],
+      "text": {
+        "content": "Enter your email...",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "color": { "r": 0.6, "g": 0.6, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 803,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Chip",
+      "order": 72,
+      "type": "frame",
+      "rect": [320, 1275, 80, 32],
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.9, "g": 0.95, "b": 1.0, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 804,
+      "depth": 2,
+      "parentId": 803,
+      "name": "Chip Text",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 7, 80, 18],
+      "text": {
+        "content": "Design",
+        "fontSize": 13,
+        "fontFamily": "Inter",
+        "fontWeight": "Medium",
+        "textAlign": "center",
+        "color": { "r": 0.2, "g": 0.6, "b": 0.86, "a": 1 }
+      }
+    },
+    {
+      "id": 805,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Avatar",
+      "order": 73,
+      "type": "ellipse",
+      "rect": [420, 1267, 48, 48],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.61, "g": 0.35, "b": 0.71, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 806,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Avatar Initial",
+      "order": 74,
+      "type": "text",
+      "rect": [420, 1280, 48, 24],
+      "text": {
+        "content": "JD",
+        "fontSize": 18,
+        "fontFamily": "Inter",
+        "fontWeight": "SemiBold",
+        "textAlign": "center",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 807,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Toggle Track",
+      "order": 75,
+      "type": "rectangle",
+      "rect": [490, 1279, 48, 28],
+      "style": {
+        "radius": 14,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.18, "g": 0.8, "b": 0.44, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 808,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Toggle Thumb",
+      "order": 76,
+      "type": "ellipse",
+      "rect": [514, 1281, 24, 24],
+      "style": {
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.2 },
+            "offset": { "x": 0, "y": 1 },
+            "radius": 3
+          }
+        ]
+      }
+    },
+
+    {
+      "id": 900,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section: Legend",
+      "order": 80,
+      "type": "text",
+      "rect": [24, 1350, 300, 30],
+      "text": {
+        "content": "📚 JSON STRUCTURE REFERENCE",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "color": { "r": 0.1, "g": 0.1, "b": 0.1, "a": 1 }
+      }
+    },
+    {
+      "id": 901,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Legend Content",
+      "order": 81,
+      "type": "text",
+      "rect": [24, 1390, 750, 180],
+      "text": {
+        "content": "Required Fields:\n• id (number) - Unique identifier\n• depth (number) - Nesting level (0 = root)\n• parentId (number) - Parent's id (-1 for root)\n• name (string) - Node name in Figma\n• order (number) - Sibling order\n• type (string) - frame | rectangle | text | ellipse | line\n• rect (array) - [x, y, width, height]\n\nOptional:\n• style - backgrounds, stroke, radius, effects, opacity, blendMode\n• text - content, fontSize, fontFamily, fontWeight, textAlign, color",
+        "fontSize": 13,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
+        "lineHeight": 20,
+        "color": { "r": 0.3, "g": 0.3, "b": 0.3, "a": 1 }
+      }
+    }
+  ]
+}
