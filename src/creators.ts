@@ -88,6 +88,125 @@ namespace Creators {
   }
 
   /**
+   * Applies Auto Layout configuration to a frame
+   */
+  export function applyAutoLayout(
+    frame: FrameNode,
+    autoLayout: Types.AutoLayout,
+  ): void {
+    // Set layout mode
+    frame.layoutMode =
+      autoLayout.mode === "HORIZONTAL"
+        ? "HORIZONTAL"
+        : autoLayout.mode === "VERTICAL"
+          ? "VERTICAL"
+          : "NONE";
+
+    if (frame.layoutMode === "NONE") return;
+
+    // Spacing between items
+    if (autoLayout.spacing !== undefined) {
+      frame.itemSpacing = autoLayout.spacing;
+    }
+
+    // Padding
+    if (autoLayout.padding) {
+      frame.paddingTop = autoLayout.padding.top ?? 0;
+      frame.paddingRight = autoLayout.padding.right ?? 0;
+      frame.paddingBottom = autoLayout.padding.bottom ?? 0;
+      frame.paddingLeft = autoLayout.padding.left ?? 0;
+    }
+
+    // Primary axis alignment (main axis)
+    if (autoLayout.primaryAxisAlign) {
+      const alignMap: Record<
+        string,
+        "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN"
+      > = {
+        MIN: "MIN",
+        CENTER: "CENTER",
+        MAX: "MAX",
+        SPACE_BETWEEN: "SPACE_BETWEEN",
+      };
+      frame.primaryAxisAlignItems =
+        alignMap[autoLayout.primaryAxisAlign] || "MIN";
+    }
+
+    // Counter axis alignment (cross axis)
+    if (autoLayout.counterAxisAlign) {
+      const alignMap: Record<string, "MIN" | "CENTER" | "MAX" | "BASELINE"> = {
+        MIN: "MIN",
+        CENTER: "CENTER",
+        MAX: "MAX",
+        BASELINE: "BASELINE",
+      };
+      frame.counterAxisAlignItems =
+        alignMap[autoLayout.counterAxisAlign] || "MIN";
+    }
+
+    // Sizing modes
+    if (autoLayout.primaryAxisSizing) {
+      frame.primaryAxisSizingMode =
+        autoLayout.primaryAxisSizing === "AUTO" ? "AUTO" : "FIXED";
+    }
+    if (autoLayout.counterAxisSizing) {
+      frame.counterAxisSizingMode =
+        autoLayout.counterAxisSizing === "AUTO" ? "AUTO" : "FIXED";
+    }
+
+    // Wrap mode
+    if (autoLayout.wrap) {
+      frame.layoutWrap = "WRAP";
+    }
+  }
+
+  /**
+   * Applies constraints to a node
+   */
+  export function applyConstraints(
+    node: SceneNode & ConstraintMixin,
+    constraints: Types.Constraints,
+  ): void {
+    const horizontalMap: Record<string, ConstraintType> = {
+      MIN: "MIN",
+      CENTER: "CENTER",
+      MAX: "MAX",
+      STRETCH: "STRETCH",
+      SCALE: "SCALE",
+    };
+
+    const verticalMap: Record<string, ConstraintType> = {
+      MIN: "MIN",
+      CENTER: "CENTER",
+      MAX: "MAX",
+      STRETCH: "STRETCH",
+      SCALE: "SCALE",
+    };
+
+    node.constraints = {
+      horizontal: horizontalMap[constraints.horizontal || "MIN"] || "MIN",
+      vertical: verticalMap[constraints.vertical || "MIN"] || "MIN",
+    };
+  }
+
+  /**
+   * Applies layout child properties (for items inside auto-layout frames)
+   */
+  export function applyLayoutChild(
+    node: SceneNode,
+    layoutChild: Types.LayoutChild,
+  ): void {
+    if ("layoutAlign" in node) {
+      if (layoutChild.layoutAlign) {
+        (node as any).layoutAlign = layoutChild.layoutAlign;
+      }
+      if (layoutChild.layoutGrow !== undefined) {
+        (node as any).layoutGrow = layoutChild.layoutGrow;
+      }
+    }
+  }
+
+  /**
    * Creates a Figma Frame node
    */
   export function createFrame(jsonNode: Types.JSONNode): FrameNode {
@@ -103,14 +222,23 @@ namespace Creators {
       if (jsonNode.style.clipsContent !== undefined) {
         frame.clipsContent = jsonNode.style.clipsContent;
       }
+    }
 
-      if (jsonNode.style.padding) {
-        const padding = jsonNode.style.padding;
-        frame.paddingTop = padding.top ?? 0;
-        frame.paddingRight = padding.right ?? 0;
-        frame.paddingBottom = padding.bottom ?? 0;
-        frame.paddingLeft = padding.left ?? 0;
-      }
+    // Apply Auto Layout (handles padding internally)
+    if (jsonNode.autoLayout) {
+      applyAutoLayout(frame, jsonNode.autoLayout);
+    } else if (jsonNode.style?.padding) {
+      // Only apply padding if NOT using Auto Layout
+      const padding = jsonNode.style.padding;
+      frame.paddingTop = padding.top ?? 0;
+      frame.paddingRight = padding.right ?? 0;
+      frame.paddingBottom = padding.bottom ?? 0;
+      frame.paddingLeft = padding.left ?? 0;
+    }
+
+    // Apply constraints
+    if (jsonNode.constraints) {
+      applyConstraints(frame, jsonNode.constraints);
     }
 
     applyCommonStyles(frame as any, jsonNode);

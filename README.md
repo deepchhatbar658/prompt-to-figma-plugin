@@ -121,6 +121,72 @@ A Figma plugin that converts structured JSON input into Figma design elements wi
 }
 ```
 
+### Auto Layout Properties (NEW)
+
+Enable responsive, production-ready layouts with Auto Layout:
+
+```json
+{
+  "autoLayout": {
+    "mode": "VERTICAL",
+    "spacing": 16,
+    "padding": { "top": 24, "right": 24, "bottom": 24, "left": 24 },
+    "primaryAxisAlign": "MIN",
+    "counterAxisAlign": "CENTER",
+    "primaryAxisSizing": "AUTO",
+    "counterAxisSizing": "FIXED",
+    "wrap": false
+  }
+}
+```
+
+| Property            | Type    | Values                                  | Description                       |
+| ------------------- | ------- | --------------------------------------- | --------------------------------- |
+| `mode`              | string  | `NONE`, `HORIZONTAL`, `VERTICAL`        | Layout direction                  |
+| `spacing`           | number  | >= 0                                    | Gap between children              |
+| `padding`           | object  | `{top, right, bottom, left}`            | Inner padding                     |
+| `primaryAxisAlign`  | string  | `MIN`, `CENTER`, `MAX`, `SPACE_BETWEEN` | Alignment along main axis         |
+| `counterAxisAlign`  | string  | `MIN`, `CENTER`, `MAX`, `BASELINE`      | Alignment along cross axis        |
+| `primaryAxisSizing` | string  | `FIXED`, `AUTO` (HUG)                   | How main axis size is determined  |
+| `counterAxisSizing` | string  | `FIXED`, `AUTO` (HUG)                   | How cross axis size is determined |
+| `wrap`              | boolean | `true`, `false`                         | Enable wrapping                   |
+
+### Layout Child Properties (NEW)
+
+Control how children behave inside Auto Layout frames:
+
+```json
+{
+  "layoutChild": {
+    "layoutAlign": "STRETCH",
+    "layoutGrow": 1
+  }
+}
+```
+
+| Property      | Type   | Values                                       | Description                   |
+| ------------- | ------ | -------------------------------------------- | ----------------------------- |
+| `layoutAlign` | string | `INHERIT`, `STRETCH`, `MIN`, `CENTER`, `MAX` | Cross-axis alignment override |
+| `layoutGrow`  | number | `0` (fixed) or `1` (fill)                    | Fill remaining space          |
+
+### Constraints Properties (NEW)
+
+For non-auto-layout frames, control how children resize:
+
+```json
+{
+  "constraints": {
+    "horizontal": "STRETCH",
+    "vertical": "MIN"
+  }
+}
+```
+
+| Property     | Type   | Values                                     | Description           |
+| ------------ | ------ | ------------------------------------------ | --------------------- |
+| `horizontal` | string | `MIN`, `CENTER`, `MAX`, `STRETCH`, `SCALE` | Horizontal constraint |
+| `vertical`   | string | `MIN`, `CENTER`, `MAX`, `STRETCH`, `SCALE` | Vertical constraint   |
+
 ## Example
 
 ```json

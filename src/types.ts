@@ -70,6 +70,35 @@ namespace Types {
     color?: NodeColor;
   }
 
+  // Auto Layout configuration for frames
+  export interface AutoLayout {
+    mode: "NONE" | "HORIZONTAL" | "VERTICAL";
+    spacing?: number; // Gap between children (default: 0)
+    padding?: {
+      top?: number;
+      right?: number;
+      bottom?: number;
+      left?: number;
+    };
+    primaryAxisAlign?: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
+    counterAxisAlign?: "MIN" | "CENTER" | "MAX" | "BASELINE";
+    primaryAxisSizing?: "FIXED" | "AUTO"; // AUTO = HUG content
+    counterAxisSizing?: "FIXED" | "AUTO";
+    wrap?: boolean; // Enable wrap mode
+  }
+
+  // Child sizing within Auto Layout parent
+  export interface LayoutChild {
+    layoutAlign?: "INHERIT" | "STRETCH" | "MIN" | "CENTER" | "MAX";
+    layoutGrow?: number; // 0 = fixed size, 1 = fill container
+  }
+
+  // Constraints for positioning in non-auto-layout frames
+  export interface Constraints {
+    horizontal?: "MIN" | "CENTER" | "MAX" | "STRETCH" | "SCALE";
+    vertical?: "MIN" | "CENTER" | "MAX" | "STRETCH" | "SCALE";
+  }
+
   export interface JSONNode {
     id: number;
     depth: number;
@@ -80,6 +109,9 @@ namespace Types {
     rect: number[];
     style?: NodeStyle;
     text?: NodeText;
+    autoLayout?: AutoLayout; // For frames with Auto Layout
+    layoutChild?: LayoutChild; // For children inside Auto Layout frames
+    constraints?: Constraints; // For responsive positioning
   }
 
   export interface JSONInput {

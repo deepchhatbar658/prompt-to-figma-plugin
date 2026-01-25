@@ -8,6 +8,15 @@
       "order": 0,
       "type": "frame",
       "rect": [0, 0, 375, 812],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 0,
+        "padding": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
       "style": {
         "backgrounds": [
           {
@@ -22,27 +31,94 @@
       "id": 2,
       "depth": 1,
       "parentId": 1,
-      "name": "Logo",
+      "name": "Top Spacer",
       "order": 0,
-      "type": "ellipse",
-      "rect": [137, 100, 100, 100],
-      "style": {
-        "backgrounds": [
-          {
-            "type": "SOLID",
-            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
-          }
-        ]
-      }
+      "type": "frame",
+      "rect": [0, 0, 375, 80],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
     },
     {
       "id": 3,
       "depth": 1,
       "parentId": 1,
-      "name": "Welcome Title",
+      "name": "Logo Container",
       "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 375, 100],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 4,
+      "depth": 2,
+      "parentId": 3,
+      "name": "Logo",
+      "order": 0,
+      "type": "ellipse",
+      "rect": [0, 0, 100, 100],
+      "style": {
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.45, "g": 0.35, "b": 0.95, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.25, "g": 0.25, "b": 0.85, "a": 1 }
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 0.5 },
+            "offset": { "x": 0, "y": 8 },
+            "radius": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Header Section",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 375, 80],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 8,
+        "padding": { "top": 32, "right": 24, "bottom": 0, "left": 24 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 6,
+      "depth": 2,
+      "parentId": 5,
+      "name": "Welcome Title",
+      "order": 0,
       "type": "text",
-      "rect": [0, 230, 375, 40],
+      "rect": [0, 0, 327, 40],
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "text": {
         "content": "Welcome Back",
         "fontSize": 32,
@@ -53,13 +129,14 @@
       }
     },
     {
-      "id": 4,
-      "depth": 1,
-      "parentId": 1,
+      "id": 7,
+      "depth": 2,
+      "parentId": 5,
       "name": "Subtitle",
-      "order": 2,
+      "order": 1,
       "type": "text",
-      "rect": [0, 275, 375, 24],
+      "rect": [0, 0, 327, 24],
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "text": {
         "content": "Sign in to continue",
         "fontSize": 16,
@@ -70,13 +147,43 @@
       }
     },
     {
-      "id": 5,
+      "id": 8,
       "depth": 1,
       "parentId": 1,
-      "name": "Email Input",
+      "name": "Form Section",
       "order": 3,
       "type": "frame",
-      "rect": [24, 340, 327, 56],
+      "rect": [0, 0, 375, 200],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 16,
+        "padding": { "top": 32, "right": 24, "bottom": 0, "left": 24 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 9,
+      "depth": 2,
+      "parentId": 8,
+      "name": "Email Input",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 327, 56],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 12,
+        "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "style": {
         "radius": 12,
         "backgrounds": [
@@ -92,13 +199,14 @@
       }
     },
     {
-      "id": 6,
-      "depth": 2,
-      "parentId": 5,
+      "id": 10,
+      "depth": 3,
+      "parentId": 9,
       "name": "Email Placeholder",
       "order": 0,
       "type": "text",
-      "rect": [16, 18, 200, 20],
+      "rect": [0, 0, 200, 20],
+      "layoutChild": { "layoutGrow": 1 },
       "text": {
         "content": "Email address",
         "fontSize": 16,
@@ -108,13 +216,23 @@
       }
     },
     {
-      "id": 7,
-      "depth": 1,
-      "parentId": 1,
+      "id": 11,
+      "depth": 2,
+      "parentId": 8,
       "name": "Password Input",
-      "order": 4,
+      "order": 1,
       "type": "frame",
-      "rect": [24, 412, 327, 56],
+      "rect": [0, 0, 327, 56],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 12,
+        "padding": { "top": 16, "right": 16, "bottom": 16, "left": 16 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "style": {
         "radius": 12,
         "backgrounds": [
@@ -130,13 +248,14 @@
       }
     },
     {
-      "id": 8,
-      "depth": 2,
-      "parentId": 7,
+      "id": 12,
+      "depth": 3,
+      "parentId": 11,
       "name": "Password Placeholder",
       "order": 0,
       "type": "text",
-      "rect": [16, 18, 200, 20],
+      "rect": [0, 0, 200, 20],
+      "layoutChild": { "layoutGrow": 1 },
       "text": {
         "content": "Password",
         "fontSize": 16,
@@ -146,36 +265,76 @@
       }
     },
     {
-      "id": 9,
-      "depth": 1,
-      "parentId": 1,
+      "id": 13,
+      "depth": 2,
+      "parentId": 8,
       "name": "Forgot Password",
-      "order": 5,
+      "order": 2,
       "type": "text",
-      "rect": [24, 480, 327, 20],
+      "rect": [0, 0, 327, 20],
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "text": {
         "content": "Forgot password?",
         "fontSize": 14,
         "fontFamily": "Inter",
         "fontWeight": "Medium",
         "textAlign": "right",
-        "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+        "color": { "r": 0.45, "g": 0.35, "b": 0.95, "a": 1 }
       }
     },
     {
-      "id": 10,
+      "id": 14,
       "depth": 1,
       "parentId": 1,
-      "name": "Sign In Button",
-      "order": 6,
+      "name": "Button Section",
+      "order": 4,
       "type": "frame",
-      "rect": [24, 540, 327, 56],
+      "rect": [0, 0, 375, 100],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 0,
+        "padding": { "top": 32, "right": 24, "bottom": 0, "left": 24 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 15,
+      "depth": 2,
+      "parentId": 14,
+      "name": "Sign In Button",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 327, 56],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 8,
+        "padding": { "top": 16, "right": 24, "bottom": 16, "left": 24 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "style": {
         "radius": 12,
         "backgrounds": [
           {
-            "type": "SOLID",
-            "color": { "r": 0.35, "g": 0.35, "b": 0.95, "a": 1 }
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.45, "g": 0.35, "b": 0.95, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.35, "g": 0.25, "b": 0.85, "a": 1 }
+              }
+            ]
           }
         ],
         "effects": [
@@ -189,13 +348,13 @@
       }
     },
     {
-      "id": 11,
-      "depth": 2,
-      "parentId": 10,
+      "id": 16,
+      "depth": 3,
+      "parentId": 15,
       "name": "Button Text",
       "order": 0,
       "type": "text",
-      "rect": [0, 17, 327, 22],
+      "rect": [0, 0, 100, 22],
       "text": {
         "content": "Sign In",
         "fontSize": 18,
@@ -206,13 +365,34 @@
       }
     },
     {
-      "id": 12,
+      "id": 17,
       "depth": 1,
       "parentId": 1,
-      "name": "Divider Line Left",
-      "order": 7,
+      "name": "Divider Section",
+      "order": 5,
+      "type": "frame",
+      "rect": [0, 0, 375, 60],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 16,
+        "padding": { "top": 32, "right": 24, "bottom": 0, "left": 24 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 18,
+      "depth": 2,
+      "parentId": 17,
+      "name": "Divider Left",
+      "order": 0,
       "type": "rectangle",
-      "rect": [24, 640, 130, 1],
+      "rect": [0, 0, 100, 1],
+      "layoutChild": { "layoutGrow": 1 },
       "style": {
         "backgrounds": [
           {
@@ -223,13 +403,13 @@
       }
     },
     {
-      "id": 13,
-      "depth": 1,
-      "parentId": 1,
+      "id": 19,
+      "depth": 2,
+      "parentId": 17,
       "name": "Or Text",
-      "order": 8,
+      "order": 1,
       "type": "text",
-      "rect": [154, 632, 67, 18],
+      "rect": [0, 0, 30, 18],
       "text": {
         "content": "or",
         "fontSize": 14,
@@ -240,13 +420,14 @@
       }
     },
     {
-      "id": 14,
-      "depth": 1,
-      "parentId": 1,
-      "name": "Divider Line Right",
-      "order": 9,
+      "id": 20,
+      "depth": 2,
+      "parentId": 17,
+      "name": "Divider Right",
+      "order": 2,
       "type": "rectangle",
-      "rect": [221, 640, 130, 1],
+      "rect": [0, 0, 100, 1],
+      "layoutChild": { "layoutGrow": 1 },
       "style": {
         "backgrounds": [
           {
@@ -257,20 +438,224 @@
       }
     },
     {
-      "id": 15,
+      "id": 21,
       "depth": 1,
       "parentId": 1,
-      "name": "Sign Up Text",
-      "order": 10,
+      "name": "Social Buttons",
+      "order": 6,
+      "type": "frame",
+      "rect": [0, 0, 375, 80],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 16,
+        "padding": { "top": 24, "right": 24, "bottom": 0, "left": 24 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 22,
+      "depth": 2,
+      "parentId": 21,
+      "name": "Google Button",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 56, 56],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 28,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.15, "g": 0.15, "b": 0.22, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.25, "g": 0.25, "b": 0.32, "a": 1 },
+          "weight": 1
+        }
+      }
+    },
+    {
+      "id": 23,
+      "depth": 3,
+      "parentId": 22,
+      "name": "G",
+      "order": 0,
       "type": "text",
-      "rect": [0, 750, 375, 20],
+      "rect": [0, 0, 20, 24],
       "text": {
-        "content": "Don't have an account? Sign Up",
-        "fontSize": 14,
+        "content": "G",
+        "fontSize": 20,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "textAlign": "center",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 24,
+      "depth": 2,
+      "parentId": 21,
+      "name": "Apple Button",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 56, 56],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 28,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.15, "g": 0.15, "b": 0.22, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.25, "g": 0.25, "b": 0.32, "a": 1 },
+          "weight": 1
+        }
+      }
+    },
+    {
+      "id": 25,
+      "depth": 3,
+      "parentId": 24,
+      "name": "Apple Icon",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 20, 24],
+      "text": {
+        "content": "",
+        "fontSize": 22,
         "fontFamily": "Inter",
         "fontWeight": "Regular",
         "textAlign": "center",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 26,
+      "depth": 2,
+      "parentId": 21,
+      "name": "Facebook Button",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 56, 56],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 28,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.15, "g": 0.15, "b": 0.22, "a": 1 }
+          }
+        ],
+        "stroke": {
+          "color": { "r": 0.25, "g": 0.25, "b": 0.32, "a": 1 },
+          "weight": 1
+        }
+      }
+    },
+    {
+      "id": 27,
+      "depth": 3,
+      "parentId": 26,
+      "name": "f",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 20, 24],
+      "text": {
+        "content": "f",
+        "fontSize": 22,
+        "fontFamily": "Inter",
+        "fontWeight": "Bold",
+        "textAlign": "center",
+        "color": { "r": 0.23, "g": 0.35, "b": 0.59, "a": 1 }
+      }
+    },
+    {
+      "id": 28,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Bottom Spacer",
+      "order": 7,
+      "type": "frame",
+      "rect": [0, 0, 375, 1],
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 29,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Footer",
+      "order": 8,
+      "type": "frame",
+      "rect": [0, 0, 375, 60],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 4,
+        "padding": { "top": 0, "right": 24, "bottom": 34, "left": 24 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 30,
+      "depth": 2,
+      "parentId": 29,
+      "name": "Sign Up Text 1",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 150, 20],
+      "text": {
+        "content": "Don't have an account?",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "Regular",
         "color": { "r": 0.6, "g": 0.6, "b": 0.65, "a": 1 }
+      }
+    },
+    {
+      "id": 31,
+      "depth": 2,
+      "parentId": 29,
+      "name": "Sign Up Link",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 60, 20],
+      "text": {
+        "content": "Sign Up",
+        "fontSize": 14,
+        "fontFamily": "Inter",
+        "fontWeight": "SemiBold",
+        "color": { "r": 0.45, "g": 0.35, "b": 0.95, "a": 1 }
       }
     }
   ]

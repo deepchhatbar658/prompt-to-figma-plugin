@@ -31,6 +31,92 @@ namespace Validators {
   }
 
   /**
+   * Validates Auto Layout configuration
+   */
+  export function validateAutoLayout(
+    autoLayout: Types.AutoLayout | undefined,
+    prefix: string,
+  ): string[] {
+    const errors: string[] = [];
+    if (!autoLayout) return errors;
+
+    const validModes = ["NONE", "HORIZONTAL", "VERTICAL"];
+    if (autoLayout.mode && !validModes.includes(autoLayout.mode)) {
+      errors.push(
+        `${prefix}.autoLayout.mode must be one of: ${validModes.join(", ")}`,
+      );
+    }
+
+    const validPrimaryAlign = ["MIN", "CENTER", "MAX", "SPACE_BETWEEN"];
+    if (
+      autoLayout.primaryAxisAlign &&
+      !validPrimaryAlign.includes(autoLayout.primaryAxisAlign)
+    ) {
+      errors.push(
+        `${prefix}.autoLayout.primaryAxisAlign must be one of: ${validPrimaryAlign.join(", ")}`,
+      );
+    }
+
+    const validCounterAlign = ["MIN", "CENTER", "MAX", "BASELINE"];
+    if (
+      autoLayout.counterAxisAlign &&
+      !validCounterAlign.includes(autoLayout.counterAxisAlign)
+    ) {
+      errors.push(
+        `${prefix}.autoLayout.counterAxisAlign must be one of: ${validCounterAlign.join(", ")}`,
+      );
+    }
+
+    const validSizing = ["FIXED", "AUTO"];
+    if (
+      autoLayout.primaryAxisSizing &&
+      !validSizing.includes(autoLayout.primaryAxisSizing)
+    ) {
+      errors.push(
+        `${prefix}.autoLayout.primaryAxisSizing must be one of: ${validSizing.join(", ")}`,
+      );
+    }
+    if (
+      autoLayout.counterAxisSizing &&
+      !validSizing.includes(autoLayout.counterAxisSizing)
+    ) {
+      errors.push(
+        `${prefix}.autoLayout.counterAxisSizing must be one of: ${validSizing.join(", ")}`,
+      );
+    }
+
+    return errors;
+  }
+
+  /**
+   * Validates Constraints configuration
+   */
+  export function validateConstraints(
+    constraints: Types.Constraints | undefined,
+    prefix: string,
+  ): string[] {
+    const errors: string[] = [];
+    if (!constraints) return errors;
+
+    const validValues = ["MIN", "CENTER", "MAX", "STRETCH", "SCALE"];
+    if (
+      constraints.horizontal &&
+      !validValues.includes(constraints.horizontal)
+    ) {
+      errors.push(
+        `${prefix}.constraints.horizontal must be one of: ${validValues.join(", ")}`,
+      );
+    }
+    if (constraints.vertical && !validValues.includes(constraints.vertical)) {
+      errors.push(
+        `${prefix}.constraints.vertical must be one of: ${validValues.join(", ")}`,
+      );
+    }
+
+    return errors;
+  }
+
+  /**
    * Validates a single JSON node
    */
   export function validateNode(node: Types.JSONNode, index: number): string[] {
@@ -100,6 +186,16 @@ namespace Validators {
 
     if (node.text?.color) {
       errors.push(...validateColor(node.text.color, `${prefix}.text.color`));
+    }
+
+    // Auto Layout validation
+    if (node.autoLayout) {
+      errors.push(...validateAutoLayout(node.autoLayout, prefix));
+    }
+
+    // Constraints validation
+    if (node.constraints) {
+      errors.push(...validateConstraints(node.constraints, prefix));
     }
 
     return errors;

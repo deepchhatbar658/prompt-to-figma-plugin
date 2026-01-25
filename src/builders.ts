@@ -25,9 +25,27 @@ namespace Builders {
       } else {
         const parent = nodeMap.get(jsonNode.parentId);
         if (parent && "appendChild" in parent) {
-          (parent as FrameNode).appendChild(figmaNode);
-          figmaNode.x = jsonNode.rect[0] || 0;
-          figmaNode.y = jsonNode.rect[1] || 0;
+          const parentFrame = parent as FrameNode;
+          parentFrame.appendChild(figmaNode);
+
+          // Only set position if parent is NOT auto-layout
+          if (parentFrame.layoutMode === "NONE") {
+            figmaNode.x = jsonNode.rect[0] || 0;
+            figmaNode.y = jsonNode.rect[1] || 0;
+
+            // Apply constraints for non-auto-layout children
+            if (jsonNode.constraints && "constraints" in figmaNode) {
+              Creators.applyConstraints(
+                figmaNode as SceneNode & ConstraintMixin,
+                jsonNode.constraints,
+              );
+            }
+          } else {
+            // Apply layout child properties for auto-layout children
+            if (jsonNode.layoutChild) {
+              Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
+            }
+          }
         } else {
           figma.currentPage.appendChild(figmaNode);
           rootNodes.push(figmaNode);

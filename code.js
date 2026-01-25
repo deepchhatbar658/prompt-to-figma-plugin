@@ -23,9 +23,23 @@ var Builders;
             else {
                 const parent = nodeMap.get(jsonNode.parentId);
                 if (parent && "appendChild" in parent) {
-                    parent.appendChild(figmaNode);
-                    figmaNode.x = jsonNode.rect[0] || 0;
-                    figmaNode.y = jsonNode.rect[1] || 0;
+                    const parentFrame = parent;
+                    parentFrame.appendChild(figmaNode);
+                    // Only set position if parent is NOT auto-layout
+                    if (parentFrame.layoutMode === "NONE") {
+                        figmaNode.x = jsonNode.rect[0] || 0;
+                        figmaNode.y = jsonNode.rect[1] || 0;
+                        // Apply constraints for non-auto-layout children
+                        if (jsonNode.constraints && "constraints" in figmaNode) {
+                            Creators.applyConstraints(figmaNode, jsonNode.constraints);
+                        }
+                    }
+                    else {
+                        // Apply layout child properties for auto-layout children
+                        if (jsonNode.layoutChild) {
+                            Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
+                        }
+                    }
                 }
                 else {
                     figma.currentPage.appendChild(figmaNode);
@@ -225,10 +239,110 @@ var Creators;
     }
     Creators.applyCornerRadius = applyCornerRadius;
     /**
+     * Applies Auto Layout configuration to a frame
+     */
+    function applyAutoLayout(frame, autoLayout) {
+        var _a, _b, _c, _d;
+        // Set layout mode
+        frame.layoutMode =
+            autoLayout.mode === "HORIZONTAL"
+                ? "HORIZONTAL"
+                : autoLayout.mode === "VERTICAL"
+                    ? "VERTICAL"
+                    : "NONE";
+        if (frame.layoutMode === "NONE")
+            return;
+        // Spacing between items
+        if (autoLayout.spacing !== undefined) {
+            frame.itemSpacing = autoLayout.spacing;
+        }
+        // Padding
+        if (autoLayout.padding) {
+            frame.paddingTop = (_a = autoLayout.padding.top) !== null && _a !== void 0 ? _a : 0;
+            frame.paddingRight = (_b = autoLayout.padding.right) !== null && _b !== void 0 ? _b : 0;
+            frame.paddingBottom = (_c = autoLayout.padding.bottom) !== null && _c !== void 0 ? _c : 0;
+            frame.paddingLeft = (_d = autoLayout.padding.left) !== null && _d !== void 0 ? _d : 0;
+        }
+        // Primary axis alignment (main axis)
+        if (autoLayout.primaryAxisAlign) {
+            const alignMap = {
+                MIN: "MIN",
+                CENTER: "CENTER",
+                MAX: "MAX",
+                SPACE_BETWEEN: "SPACE_BETWEEN",
+            };
+            frame.primaryAxisAlignItems =
+                alignMap[autoLayout.primaryAxisAlign] || "MIN";
+        }
+        // Counter axis alignment (cross axis)
+        if (autoLayout.counterAxisAlign) {
+            const alignMap = {
+                MIN: "MIN",
+                CENTER: "CENTER",
+                MAX: "MAX",
+                BASELINE: "BASELINE",
+            };
+            frame.counterAxisAlignItems =
+                alignMap[autoLayout.counterAxisAlign] || "MIN";
+        }
+        // Sizing modes
+        if (autoLayout.primaryAxisSizing) {
+            frame.primaryAxisSizingMode =
+                autoLayout.primaryAxisSizing === "AUTO" ? "AUTO" : "FIXED";
+        }
+        if (autoLayout.counterAxisSizing) {
+            frame.counterAxisSizingMode =
+                autoLayout.counterAxisSizing === "AUTO" ? "AUTO" : "FIXED";
+        }
+        // Wrap mode
+        if (autoLayout.wrap) {
+            frame.layoutWrap = "WRAP";
+        }
+    }
+    Creators.applyAutoLayout = applyAutoLayout;
+    /**
+     * Applies constraints to a node
+     */
+    function applyConstraints(node, constraints) {
+        const horizontalMap = {
+            MIN: "MIN",
+            CENTER: "CENTER",
+            MAX: "MAX",
+            STRETCH: "STRETCH",
+            SCALE: "SCALE",
+        };
+        const verticalMap = {
+            MIN: "MIN",
+            CENTER: "CENTER",
+            MAX: "MAX",
+            STRETCH: "STRETCH",
+            SCALE: "SCALE",
+        };
+        node.constraints = {
+            horizontal: horizontalMap[constraints.horizontal || "MIN"] || "MIN",
+            vertical: verticalMap[constraints.vertical || "MIN"] || "MIN",
+        };
+    }
+    Creators.applyConstraints = applyConstraints;
+    /**
+     * Applies layout child properties (for items inside auto-layout frames)
+     */
+    function applyLayoutChild(node, layoutChild) {
+        if ("layoutAlign" in node) {
+            if (layoutChild.layoutAlign) {
+                node.layoutAlign = layoutChild.layoutAlign;
+            }
+            if (layoutChild.layoutGrow !== undefined) {
+                node.layoutGrow = layoutChild.layoutGrow;
+            }
+        }
+    }
+    Creators.applyLayoutChild = applyLayoutChild;
+    /**
      * Creates a Figma Frame node
      */
     function createFrame(jsonNode) {
-        var _a, _b, _c, _d;
+        var _a, _b, _c, _d, _e;
         const frame = figma.createFrame();
         frame.name = jsonNode.name;
         frame.x = jsonNode.rect[0] || 0;
@@ -239,13 +353,22 @@ var Creators;
             if (jsonNode.style.clipsContent !== undefined) {
                 frame.clipsContent = jsonNode.style.clipsContent;
             }
-            if (jsonNode.style.padding) {
-                const padding = jsonNode.style.padding;
-                frame.paddingTop = (_a = padding.top) !== null && _a !== void 0 ? _a : 0;
-                frame.paddingRight = (_b = padding.right) !== null && _b !== void 0 ? _b : 0;
-                frame.paddingBottom = (_c = padding.bottom) !== null && _c !== void 0 ? _c : 0;
-                frame.paddingLeft = (_d = padding.left) !== null && _d !== void 0 ? _d : 0;
-            }
+        }
+        // Apply Auto Layout (handles padding internally)
+        if (jsonNode.autoLayout) {
+            applyAutoLayout(frame, jsonNode.autoLayout);
+        }
+        else if ((_a = jsonNode.style) === null || _a === void 0 ? void 0 : _a.padding) {
+            // Only apply padding if NOT using Auto Layout
+            const padding = jsonNode.style.padding;
+            frame.paddingTop = (_b = padding.top) !== null && _b !== void 0 ? _b : 0;
+            frame.paddingRight = (_c = padding.right) !== null && _c !== void 0 ? _c : 0;
+            frame.paddingBottom = (_d = padding.bottom) !== null && _d !== void 0 ? _d : 0;
+            frame.paddingLeft = (_e = padding.left) !== null && _e !== void 0 ? _e : 0;
+        }
+        // Apply constraints
+        if (jsonNode.constraints) {
+            applyConstraints(frame, jsonNode.constraints);
         }
         applyCommonStyles(frame, jsonNode);
         return frame;
@@ -482,6 +605,57 @@ var Validators;
     }
     Validators.validateColor = validateColor;
     /**
+     * Validates Auto Layout configuration
+     */
+    function validateAutoLayout(autoLayout, prefix) {
+        const errors = [];
+        if (!autoLayout)
+            return errors;
+        const validModes = ["NONE", "HORIZONTAL", "VERTICAL"];
+        if (autoLayout.mode && !validModes.includes(autoLayout.mode)) {
+            errors.push(`${prefix}.autoLayout.mode must be one of: ${validModes.join(", ")}`);
+        }
+        const validPrimaryAlign = ["MIN", "CENTER", "MAX", "SPACE_BETWEEN"];
+        if (autoLayout.primaryAxisAlign &&
+            !validPrimaryAlign.includes(autoLayout.primaryAxisAlign)) {
+            errors.push(`${prefix}.autoLayout.primaryAxisAlign must be one of: ${validPrimaryAlign.join(", ")}`);
+        }
+        const validCounterAlign = ["MIN", "CENTER", "MAX", "BASELINE"];
+        if (autoLayout.counterAxisAlign &&
+            !validCounterAlign.includes(autoLayout.counterAxisAlign)) {
+            errors.push(`${prefix}.autoLayout.counterAxisAlign must be one of: ${validCounterAlign.join(", ")}`);
+        }
+        const validSizing = ["FIXED", "AUTO"];
+        if (autoLayout.primaryAxisSizing &&
+            !validSizing.includes(autoLayout.primaryAxisSizing)) {
+            errors.push(`${prefix}.autoLayout.primaryAxisSizing must be one of: ${validSizing.join(", ")}`);
+        }
+        if (autoLayout.counterAxisSizing &&
+            !validSizing.includes(autoLayout.counterAxisSizing)) {
+            errors.push(`${prefix}.autoLayout.counterAxisSizing must be one of: ${validSizing.join(", ")}`);
+        }
+        return errors;
+    }
+    Validators.validateAutoLayout = validateAutoLayout;
+    /**
+     * Validates Constraints configuration
+     */
+    function validateConstraints(constraints, prefix) {
+        const errors = [];
+        if (!constraints)
+            return errors;
+        const validValues = ["MIN", "CENTER", "MAX", "STRETCH", "SCALE"];
+        if (constraints.horizontal &&
+            !validValues.includes(constraints.horizontal)) {
+            errors.push(`${prefix}.constraints.horizontal must be one of: ${validValues.join(", ")}`);
+        }
+        if (constraints.vertical && !validValues.includes(constraints.vertical)) {
+            errors.push(`${prefix}.constraints.vertical must be one of: ${validValues.join(", ")}`);
+        }
+        return errors;
+    }
+    Validators.validateConstraints = validateConstraints;
+    /**
      * Validates a single JSON node
      */
     function validateNode(node, index) {
@@ -531,6 +705,14 @@ var Validators;
         }
         if ((_d = node.text) === null || _d === void 0 ? void 0 : _d.color) {
             errors.push(...validateColor(node.text.color, `${prefix}.text.color`));
+        }
+        // Auto Layout validation
+        if (node.autoLayout) {
+            errors.push(...validateAutoLayout(node.autoLayout, prefix));
+        }
+        // Constraints validation
+        if (node.constraints) {
+            errors.push(...validateConstraints(node.constraints, prefix));
         }
         return errors;
     }
