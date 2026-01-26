@@ -1,0 +1,1038 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Music Player",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 390, 844],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 0,
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.08, "g": 0.05, "b": 0.15, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.02, "g": 0.02, "b": 0.05, "a": 1 }
+              }
+            ]
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Status Bar",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 390, 54],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 0,
+        "padding": { "top": 16, "right": 24, "bottom": 16, "left": 24 },
+        "primaryAxisAlign": "SPACE_BETWEEN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 3,
+      "depth": 2,
+      "parentId": 2,
+      "name": "Time",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 50, 18],
+      "text": {
+        "content": "9:41",
+        "fontSize": 16,
+        "fontWeight": "SemiBold",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 4,
+      "depth": 2,
+      "parentId": 2,
+      "name": "Status Icons",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 70, 18],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 6,
+        "primaryAxisAlign": "MAX",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 5,
+      "depth": 3,
+      "parentId": 4,
+      "name": "Signal",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 18, 12],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 2,
+        "primaryAxisAlign": "MAX",
+        "counterAxisAlign": "MAX",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 6,
+      "depth": 4,
+      "parentId": 5,
+      "name": "Bar1",
+      "order": 0,
+      "type": "rectangle",
+      "rect": [0, 0, 3, 4],
+      "style": {
+        "radius": 1,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "depth": 4,
+      "parentId": 5,
+      "name": "Bar2",
+      "order": 1,
+      "type": "rectangle",
+      "rect": [0, 0, 3, 6],
+      "style": {
+        "radius": 1,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "depth": 4,
+      "parentId": 5,
+      "name": "Bar3",
+      "order": 2,
+      "type": "rectangle",
+      "rect": [0, 0, 3, 9],
+      "style": {
+        "radius": 1,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "depth": 4,
+      "parentId": 5,
+      "name": "Bar4",
+      "order": 3,
+      "type": "rectangle",
+      "rect": [0, 0, 3, 12],
+      "style": {
+        "radius": 1,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "depth": 3,
+      "parentId": 4,
+      "name": "Battery",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 28, 14],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 2,
+        "padding": { "top": 2, "right": 2, "bottom": 2, "left": 2 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 4,
+        "stroke": { "color": { "r": 1, "g": 1, "b": 1, "a": 0.5 }, "weight": 1 }
+      }
+    },
+    {
+      "id": 11,
+      "depth": 4,
+      "parentId": 10,
+      "name": "Battery Fill",
+      "order": 0,
+      "type": "rectangle",
+      "rect": [0, 0, 18, 10],
+      "style": {
+        "radius": 2,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.3, "g": 0.85, "b": 0.4, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Album Art Section",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 390, 420],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 28,
+        "padding": { "top": 16, "right": 40, "bottom": 32, "left": 40 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 13,
+      "depth": 2,
+      "parentId": 12,
+      "name": "Album Cover",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 280, 280],
+      "style": {
+        "radius": 20,
+        "backgrounds": [
+          {
+            "type": "IMAGE",
+            "imageUrl": "https://picsum.photos/400/400",
+            "scaleMode": "FILL"
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0.5, "g": 0.2, "b": 0.8, "a": 0.5 },
+            "offset": { "x": 0, "y": 24 },
+            "radius": 80
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+    {
+      "id": 14,
+      "depth": 2,
+      "parentId": 12,
+      "name": "Song Info",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 310, 70],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 8,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 15,
+      "depth": 3,
+      "parentId": 14,
+      "name": "Song Title",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 310, 32],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "text": {
+        "content": "Midnight Dreams",
+        "fontSize": 24,
+        "fontWeight": "Bold",
+        "textAlign": "center",
+        "textAutoResize": "HEIGHT",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 16,
+      "depth": 3,
+      "parentId": 14,
+      "name": "Artist Name",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 310, 22],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "text": {
+        "content": "aurora & the neon collective",
+        "fontSize": 15,
+        "fontWeight": "Medium",
+        "textAlign": "center",
+        "textCase": "TITLE",
+        "color": { "r": 0.6, "g": 0.55, "b": 0.75, "a": 1 }
+      }
+    },
+    {
+      "id": 17,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Progress Section",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 390, 50],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 10,
+        "padding": { "top": 0, "right": 32, "bottom": 0, "left": 32 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 18,
+      "depth": 2,
+      "parentId": 17,
+      "name": "Progress Bar BG",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 326, 4],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 2,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.18, "b": 0.28, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "depth": 3,
+      "parentId": 18,
+      "name": "Progress Fill",
+      "order": 0,
+      "type": "rectangle",
+      "rect": [0, 0, 130, 4],
+      "style": {
+        "radius": 2,
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.55, "g": 0.35, "b": 0.95, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.85, "g": 0.45, "b": 0.75, "a": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "depth": 2,
+      "parentId": 17,
+      "name": "Time Labels",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 326, 18],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "SPACE_BETWEEN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 21,
+      "depth": 3,
+      "parentId": 20,
+      "name": "Current Time",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 40, 16],
+      "text": {
+        "content": "1:24",
+        "fontSize": 12,
+        "fontWeight": "Medium",
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 22,
+      "depth": 3,
+      "parentId": 20,
+      "name": "Total Time",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 40, 16],
+      "text": {
+        "content": "3:45",
+        "fontSize": 12,
+        "fontWeight": "Medium",
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 23,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Controls",
+      "order": 3,
+      "type": "frame",
+      "rect": [0, 0, 390, 100],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 32,
+        "padding": { "top": 16, "right": 40, "bottom": 24, "left": 40 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 24,
+      "depth": 2,
+      "parentId": 23,
+      "name": "Shuffle Icon",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 24, 24],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 4,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 25,
+      "depth": 3,
+      "parentId": 24,
+      "name": "Line1",
+      "order": 0,
+      "type": "rectangle",
+      "rect": [0, 0, 16, 2],
+      "style": {
+        "radius": 1,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "depth": 3,
+      "parentId": 24,
+      "name": "Line2",
+      "order": 1,
+      "type": "rectangle",
+      "rect": [0, 0, 16, 2],
+      "style": {
+        "radius": 1,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "depth": 2,
+      "parentId": 23,
+      "name": "Previous",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 32, 32],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 28,
+      "depth": 3,
+      "parentId": 27,
+      "name": "PrevBar",
+      "order": 0,
+      "type": "rectangle",
+      "rect": [0, 0, 4, 20],
+      "style": {
+        "radius": 2,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "depth": 3,
+      "parentId": 27,
+      "name": "PrevTriangle",
+      "order": 1,
+      "type": "ellipse",
+      "rect": [0, 0, 16, 16],
+      "style": {
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "depth": 2,
+      "parentId": 23,
+      "name": "Play Button",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 64, 64],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 32,
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.55, "g": 0.35, "b": 0.95, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.85, "g": 0.45, "b": 0.75, "a": 1 }
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0.65, "g": 0.35, "b": 0.85, "a": 0.6 },
+            "offset": { "x": 0, "y": 8 },
+            "radius": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "depth": 3,
+      "parentId": 30,
+      "name": "Play Triangle",
+      "order": 0,
+      "type": "ellipse",
+      "rect": [0, 0, 20, 20],
+      "style": {
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "depth": 2,
+      "parentId": 23,
+      "name": "Next",
+      "order": 3,
+      "type": "frame",
+      "rect": [0, 0, 32, 32],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 33,
+      "depth": 3,
+      "parentId": 32,
+      "name": "NextTriangle",
+      "order": 0,
+      "type": "ellipse",
+      "rect": [0, 0, 16, 16],
+      "style": {
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 34,
+      "depth": 3,
+      "parentId": 32,
+      "name": "NextBar",
+      "order": 1,
+      "type": "rectangle",
+      "rect": [0, 0, 4, 20],
+      "style": {
+        "radius": 2,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "depth": 2,
+      "parentId": 23,
+      "name": "Repeat Icon",
+      "order": 4,
+      "type": "frame",
+      "rect": [0, 0, 24, 24],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 6,
+        "stroke": {
+          "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 },
+          "weight": 2
+        }
+      }
+    },
+    {
+      "id": 36,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Divider",
+      "order": 4,
+      "type": "rectangle",
+      "rect": [0, 0, 390, 1],
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.18, "b": 0.28, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Up Next Section",
+      "order": 5,
+      "type": "frame",
+      "rect": [0, 0, 390, 220],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 16,
+        "padding": { "top": 20, "right": 24, "bottom": 20, "left": 24 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH", "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 38,
+      "depth": 2,
+      "parentId": 37,
+      "name": "Section Header",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 342, 24],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "SPACE_BETWEEN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 39,
+      "depth": 3,
+      "parentId": 38,
+      "name": "Section Title",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 100, 20],
+      "text": {
+        "content": "up next",
+        "fontSize": 13,
+        "fontWeight": "Bold",
+        "textCase": "UPPER",
+        "letterSpacing": 2,
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 40,
+      "depth": 3,
+      "parentId": 38,
+      "name": "See All",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 60, 18],
+      "text": {
+        "content": "See All",
+        "fontSize": 14,
+        "fontWeight": "SemiBold",
+        "textDecoration": "UNDERLINE",
+        "color": { "r": 0.55, "g": 0.35, "b": 0.95, "a": 1 }
+      }
+    },
+    {
+      "id": 41,
+      "depth": 2,
+      "parentId": 37,
+      "name": "Track 1",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 342, 72],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 16,
+        "padding": { "top": 0, "right": 16, "bottom": 0, "left": 0 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.1, "g": 0.08, "b": 0.15, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "depth": 3,
+      "parentId": 41,
+      "name": "Track Thumb 1",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 72, 72],
+      "style": {
+        "radius": {
+          "topLeft": 16,
+          "topRight": 0,
+          "bottomRight": 0,
+          "bottomLeft": 16
+        },
+        "backgrounds": [
+          {
+            "type": "IMAGE",
+            "imageUrl": "https://picsum.photos/100/100?random=10",
+            "scaleMode": "FILL"
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+    {
+      "id": 43,
+      "depth": 3,
+      "parentId": 41,
+      "name": "Track Info 1",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 200, 44],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 4,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 44,
+      "depth": 4,
+      "parentId": 43,
+      "name": "Track Name 1",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 180, 20],
+      "text": {
+        "content": "Neon City Nights",
+        "fontSize": 16,
+        "fontWeight": "SemiBold",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 45,
+      "depth": 4,
+      "parentId": 43,
+      "name": "Track Artist 1",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 180, 18],
+      "text": {
+        "content": "Synthwave Dreams",
+        "fontSize": 14,
+        "fontWeight": "Regular",
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 46,
+      "depth": 3,
+      "parentId": 41,
+      "name": "Duration 1",
+      "order": 2,
+      "type": "text",
+      "rect": [0, 0, 40, 18],
+      "text": {
+        "content": "4:12",
+        "fontSize": 14,
+        "fontWeight": "Medium",
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 47,
+      "depth": 2,
+      "parentId": 37,
+      "name": "Track 2",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 342, 72],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 16,
+        "padding": { "top": 0, "right": 16, "bottom": 0, "left": 0 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.1, "g": 0.08, "b": 0.15, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 48,
+      "depth": 3,
+      "parentId": 47,
+      "name": "Track Thumb 2",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 72, 72],
+      "style": {
+        "radius": {
+          "topLeft": 16,
+          "topRight": 0,
+          "bottomRight": 0,
+          "bottomLeft": 16
+        },
+        "backgrounds": [
+          {
+            "type": "IMAGE",
+            "imageUrl": "https://picsum.photos/100/100?random=20",
+            "scaleMode": "FILL"
+          }
+        ],
+        "clipsContent": true
+      }
+    },
+    {
+      "id": 49,
+      "depth": 3,
+      "parentId": 47,
+      "name": "Track Info 2",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 200, 44],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 4,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 50,
+      "depth": 4,
+      "parentId": 49,
+      "name": "Track Name 2",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 180, 20],
+      "text": {
+        "content": "Electric Horizons",
+        "fontSize": 16,
+        "fontWeight": "SemiBold",
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 51,
+      "depth": 4,
+      "parentId": 49,
+      "name": "Track Artist 2",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 180, 18],
+      "text": {
+        "content": "Retro Pulse",
+        "fontSize": 14,
+        "fontWeight": "Regular",
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 52,
+      "depth": 3,
+      "parentId": 47,
+      "name": "Duration 2",
+      "order": 2,
+      "type": "text",
+      "rect": [0, 0, 40, 18],
+      "text": {
+        "content": "3:58",
+        "fontSize": 14,
+        "fontWeight": "Medium",
+        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 53,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Home Indicator",
+      "order": 6,
+      "type": "frame",
+      "rect": [0, 0, 390, 34],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "padding": { "top": 8, "right": 0, "bottom": 8, "left": 0 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 54,
+      "depth": 2,
+      "parentId": 53,
+      "name": "Indicator Bar",
+      "order": 0,
+      "type": "rectangle",
+      "rect": [0, 0, 134, 5],
+      "style": {
+        "radius": 3,
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 0.4 } }
+        ]
+      }
+    }
+  ]
+}
