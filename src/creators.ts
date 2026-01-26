@@ -60,10 +60,15 @@ namespace Creators {
     }
 
     // Apply effects
-    if (style.effects && style.effects.length > 0) {
-      (node as BlendMixin).effects = style.effects.map(
-        Converters.convertEffect,
-      );
+    if (style.effects) {
+      if (style.effects.length > 0) {
+        (node as BlendMixin).effects = style.effects.map(
+          Converters.convertEffect,
+        );
+      } else {
+        // Empty effects array means no effects
+        (node as BlendMixin).effects = [];
+      }
     }
 
     // Apply opacity
@@ -568,52 +573,7 @@ namespace Creators {
     }
   }
 
-  /**
-   * Applies overrides to an instance
-   */
-  async function applyInstanceOverrides(
-    instance: InstanceNode,
-    overrides: Types.InstanceOverrides,
-  ): Promise<void> {
-    // Override text content by node name
-    if (overrides.texts) {
-      for (const [nodeName, content] of Object.entries(overrides.texts)) {
-        // Find all text nodes and match by name
-        const allNodes = instance.findAll((n) => n.type === "TEXT");
-        const textNode = allNodes.find((n) => n.name === nodeName) as
-          | TextNode
-          | undefined;
-
-        if (textNode) {
-          try {
-            // Load the font before modifying text
-            const fontName = textNode.fontName;
-            if (fontName !== figma.mixed) {
-              await figma.loadFontAsync(fontName);
-            }
-            textNode.characters = content;
-          } catch (e) {
-            console.error(`Could not override text for '${nodeName}':`, e);
-          }
-        } else {
-          console.warn(
-            `Text node '${nodeName}' not found in instance '${instance.name}'. Available text nodes:`,
-            allNodes.map((n) => n.name),
-          );
-        }
-      }
-    }
-
-    // Override visibility by node name
-    if (overrides.visible) {
-      for (const [nodeName, isVisible] of Object.entries(overrides.visible)) {
-        const node = instance.findOne((n) => n.name === nodeName);
-        if (node) {
-          node.visible = isVisible;
-        }
-      }
-    }
-  }
+  // Note: Instance overrides are handled by detaching to frame and using applyFrameOverrides
 
   /**
    * Creates an icon from Iconify API
@@ -668,6 +628,9 @@ namespace Creators {
     iconFrame.name = jsonNode.name;
     iconFrame.x = jsonNode.rect[0] || 0;
     iconFrame.y = jsonNode.rect[1] || 0;
+
+    // Clip content to prevent overflow
+    iconFrame.clipsContent = true;
 
     // Resize icon to specified dimensions
     const targetWidth = jsonNode.rect[2] || 24;
