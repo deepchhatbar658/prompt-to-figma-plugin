@@ -4,7 +4,7 @@ A Figma plugin that converts structured JSON input into Figma design elements wi
 
 ## Features
 
-- **Multiple Node Types**: Create frames, rectangles, text, ellipses, and lines
+- **Multiple Node Types**: Create frames, rectangles, text, ellipses, lines, and icons
 - **Full Styling Support**: Backgrounds, strokes, effects, opacity, blend modes, and more
 - **Hierarchy Building**: Automatic parent-child relationship handling
 - **Validation**: Comprehensive JSON validation with helpful error messages
@@ -59,17 +59,17 @@ A Figma plugin that converts structured JSON input into Figma design elements wi
 
 ### Node Properties
 
-| Property   | Type   | Required | Description                                     |
-| ---------- | ------ | -------- | ----------------------------------------------- |
-| `id`       | number | ✓        | Unique node identifier                          |
-| `depth`    | number | ✓        | Nesting depth (0 = root)                        |
-| `parentId` | number | ✓        | Parent node ID (-1 for root nodes)              |
-| `name`     | string | ✓        | Node name in Figma                              |
-| `order`    | number | ✓        | Sibling order                                   |
-| `type`     | string | ✓        | `frame`, `rectangle`, `text`, `ellipse`, `line` |
-| `rect`     | array  | ✓        | `[x, y, width, height]`                         |
-| `style`    | object |          | Styling options                                 |
-| `text`     | object |          | Text-specific options (for text nodes)          |
+| Property   | Type   | Required | Description                                                                      |
+| ---------- | ------ | -------- | -------------------------------------------------------------------------------- |
+| `id`       | number | ✓        | Unique node identifier                                                           |
+| `depth`    | number | ✓        | Nesting depth (0 = root)                                                         |
+| `parentId` | number | ✓        | Parent node ID (-1 for root nodes)                                               |
+| `name`     | string | ✓        | Node name in Figma                                                               |
+| `order`    | number | ✓        | Sibling order                                                                    |
+| `type`     | string | ✓        | `frame`, `rectangle`, `text`, `ellipse`, `line`, `icon`, `component`, `instance` |
+| `rect`     | array  | ✓        | `[x, y, width, height]`                                                          |
+| `style`    | object |          | Styling options                                                                  |
+| `text`     | object |          | Text-specific options (for text nodes)                                           |
 
 ### Style Properties
 
@@ -235,6 +235,80 @@ Additional text formatting options:
 | `paragraphSpacing` | number | >= 0                                             | Space between paragraphs |
 | `textAutoResize`   | string | `NONE`, `WIDTH_AND_HEIGHT`, `HEIGHT`, `TRUNCATE` | Text box resize behavior |
 | `verticalAlign`    | string | `TOP`, `CENTER`, `BOTTOM`                        | Vertical text alignment  |
+
+### Components & Instances (NEW)
+
+Create reusable components and instances with overrides:
+
+**Define a Component:**
+
+```json
+{
+  "type": "component",
+  "componentId": "btn-primary",
+  "name": "Primary Button",
+  ...
+}
+```
+
+**Create Instances:**
+
+```json
+{
+  "type": "instance",
+  "instanceOf": "btn-primary",
+  "name": "Submit Button",
+  "rect": [100, 200, 140, 48],
+  "overrides": {
+    "texts": { "Label": "Submit" },
+    "visible": { "Icon": false }
+  }
+}
+```
+
+| Property      | Type   | Required | Description                           |
+| ------------- | ------ | -------- | ------------------------------------- |
+| `type`        | string | Yes      | `"component"` or `"instance"`         |
+| `componentId` | string | Yes\*    | Unique ID for component (\*component) |
+| `instanceOf`  | string | Yes\*    | Reference to componentId (\*instance) |
+| `overrides`   | object | No       | Override texts/visibility             |
+
+**Override Types:**
+
+- `texts`: `{ "NodeName": "New Text" }` - Override text content
+- `visible`: `{ "NodeName": false }` - Hide/show elements
+
+### Icons (NEW)
+
+Insert icons from [Iconify](https://icon-sets.iconify.design/) (150,000+ icons):
+
+```json
+{
+  "type": "icon",
+  "name": "Home Icon",
+  "rect": [0, 0, 24, 24],
+  "icon": {
+    "name": "mdi:home",
+    "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+  }
+}
+```
+
+| Property     | Type   | Required | Description                                     |
+| ------------ | ------ | -------- | ----------------------------------------------- |
+| `icon.name`  | string | Yes      | Icon in `prefix:name` format (e.g., `mdi:home`) |
+| `icon.color` | object | No       | Icon fill color (defaults to black)             |
+
+**Popular Icon Sets:**
+
+| Prefix      | Name                                                           |
+| ----------- | -------------------------------------------------------------- |
+| `mdi`       | [Material Design Icons](https://icon-sets.iconify.design/mdi/) |
+| `lucide`    | [Lucide](https://icon-sets.iconify.design/lucide/)             |
+| `tabler`    | [Tabler Icons](https://icon-sets.iconify.design/tabler/)       |
+| `heroicons` | [Heroicons](https://icon-sets.iconify.design/heroicons/)       |
+| `phosphor`  | [Phosphor](https://icon-sets.iconify.design/ph/)               |
+| `feather`   | [Feather](https://icon-sets.iconify.design/feather/)           |
 
 ## Example
 

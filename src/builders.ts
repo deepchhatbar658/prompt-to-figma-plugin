@@ -1,13 +1,45 @@
 // Hierarchy building logic
 
 namespace Builders {
+  // Component registry to store created components for instance creation
+  const componentRegistry = new Map<string, ComponentNode>();
+
+  /**
+   * Clears the component registry (call before new builds)
+   */
+  export function clearComponentRegistry(): void {
+    componentRegistry.clear();
+  }
+
+  /**
+   * Gets the component registry
+   */
+  export function getComponentRegistry(): Map<string, ComponentNode> {
+    return componentRegistry;
+  }
+
   /**
    * Builds a hierarchy of Figma nodes from JSON input
+   * Uses two-pass approach: builds components first, then instances
    */
   export async function buildHierarchy(
     input: Types.JSONInput,
   ): Promise<{ count: number; rootNodes: SceneNode[] }> {
-    const sortedNodes = [...input.nodes].sort((a, b) => {
+    // Clear registry for fresh builds
+    componentRegistry.clear();
+
+    // Separate nodes into non-instances and instances
+    const nonInstanceNodes = input.nodes.filter((n) => n.type !== "instance");
+    const instanceNodes = input.nodes.filter((n) => n.type === "instance");
+
+    // Sort non-instance nodes by depth then order
+    const sortedNonInstances = [...nonInstanceNodes].sort((a, b) => {
+      if (a.depth !== b.depth) return a.depth - b.depth;
+      return a.order - b.order;
+    });
+
+    // Sort instance nodes by depth then order
+    const sortedInstances = [...instanceNodes].sort((a, b) => {
       if (a.depth !== b.depth) return a.depth - b.depth;
       return a.order - b.order;
     });
@@ -15,9 +47,15 @@ namespace Builders {
     const nodeMap = new Map<number, SceneNode>();
     const rootNodes: SceneNode[] = [];
 
-    for (const jsonNode of sortedNodes) {
+    // PASS 1: Build all non-instance nodes (components, frames, etc.)
+    for (const jsonNode of sortedNonInstances) {
       const figmaNode = await Creators.createNode(jsonNode);
       nodeMap.set(jsonNode.id, figmaNode);
+
+      // Register components for later instance creation
+      if (jsonNode.type === "component" && jsonNode.componentId) {
+        componentRegistry.set(jsonNode.componentId, figmaNode as ComponentNode);
+      }
 
       if (jsonNode.parentId === -1 || jsonNode.parentId === 0) {
         figma.currentPage.appendChild(figmaNode);
@@ -33,7 +71,6 @@ namespace Builders {
             figmaNode.x = jsonNode.rect[0] || 0;
             figmaNode.y = jsonNode.rect[1] || 0;
 
-            // Apply constraints for non-auto-layout children
             if (jsonNode.constraints && "constraints" in figmaNode) {
               Creators.applyConstraints(
                 figmaNode as SceneNode & ConstraintMixin,
@@ -41,7 +78,6 @@ namespace Builders {
               );
             }
           } else {
-            // Apply layout child properties for auto-layout children
             if (jsonNode.layoutChild) {
               Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
             }
@@ -53,6 +89,45 @@ namespace Builders {
       }
     }
 
-    return { count: sortedNodes.length, rootNodes };
+    // PASS 2: Build all instance nodes (components are now complete with children)
+    for (const jsonNode of sortedInstances) {
+      const figmaNode = await Creators.createInstance(
+        jsonNode,
+        componentRegistry,
+      );
+      nodeMap.set(jsonNode.id, figmaNode);
+
+      if (jsonNode.parentId === -1 || jsonNode.parentId === 0) {
+        figma.currentPage.appendChild(figmaNode);
+        rootNodes.push(figmaNode);
+      } else {
+        const parent = nodeMap.get(jsonNode.parentId);
+        if (parent && "appendChild" in parent) {
+          const parentFrame = parent as FrameNode;
+          parentFrame.appendChild(figmaNode);
+
+          if (parentFrame.layoutMode === "NONE") {
+            figmaNode.x = jsonNode.rect[0] || 0;
+            figmaNode.y = jsonNode.rect[1] || 0;
+
+            if (jsonNode.constraints && "constraints" in figmaNode) {
+              Creators.applyConstraints(
+                figmaNode as SceneNode & ConstraintMixin,
+                jsonNode.constraints,
+              );
+            }
+          } else {
+            if (jsonNode.layoutChild) {
+              Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
+            }
+          }
+        } else {
+          figma.currentPage.appendChild(figmaNode);
+          rootNodes.push(figmaNode);
+        }
+      }
+    }
+
+    return { count: input.nodes.length, rootNodes };
   }
 }

@@ -1,0 +1,78 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Icon Demo",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 300, 120],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 24,
+        "padding": { "top": 24, "right": 24, "bottom": 24, "left": 24 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER"
+      },
+      "style": {
+        "backgrounds": [
+          { "type": "SOLID", "color": { "r": 0.1, "g": 0.1, "b": 0.15 } }
+        ],
+        "radius": 16
+      }
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Home",
+      "order": 0,
+      "type": "icon",
+      "rect": [0, 0, 32, 32],
+      "icon": {
+        "name": "mdi:home",
+        "color": { "r": 1, "g": 1, "b": 1 }
+      }
+    },
+    {
+      "id": 3,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Star",
+      "order": 1,
+      "type": "icon",
+      "rect": [0, 0, 32, 32],
+      "icon": {
+        "name": "lucide:star",
+        "color": { "r": 1, "g": 0.8, "b": 0.2 }
+      }
+    },
+    {
+      "id": 4,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Heart",
+      "order": 2,
+      "type": "icon",
+      "rect": [0, 0, 32, 32],
+      "icon": {
+        "name": "tabler:heart-filled",
+        "color": { "r": 0.95, "g": 0.3, "b": 0.4 }
+      }
+    },
+    {
+      "id": 5,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Settings",
+      "order": 3,
+      "type": "icon",
+      "rect": [0, 0, 32, 32],
+      "icon": {
+        "name": "heroicons:cog-6-tooth",
+        "color": { "r": 0.5, "g": 0.7, "b": 1 }
+      }
+    }
+  ]
+}

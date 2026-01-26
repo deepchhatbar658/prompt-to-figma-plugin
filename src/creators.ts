@@ -12,18 +12,23 @@ namespace Creators {
     if (!style) return;
 
     // Apply backgrounds/fills (async for image support)
-    if (style.backgrounds && style.backgrounds.length > 0) {
-      const fills: Paint[] = [];
-      for (const bg of style.backgrounds) {
-        if (bg.type === "IMAGE" && bg.imageUrl) {
-          const imageFill = await Converters.convertImageFill(bg);
-          if (imageFill) fills.push(imageFill);
-        } else {
-          fills.push(Converters.convertBackground(bg));
+    if (style.backgrounds) {
+      if (style.backgrounds.length > 0) {
+        const fills: Paint[] = [];
+        for (const bg of style.backgrounds) {
+          if (bg.type === "IMAGE" && bg.imageUrl) {
+            const imageFill = await Converters.convertImageFill(bg);
+            if (imageFill) fills.push(imageFill);
+          } else {
+            fills.push(Converters.convertBackground(bg));
+          }
         }
-      }
-      if (fills.length > 0) {
-        (node as GeometryMixin).fills = fills;
+        if (fills.length > 0) {
+          (node as GeometryMixin).fills = fills;
+        }
+      } else {
+        // Empty backgrounds array means transparent (no fills)
+        (node as GeometryMixin).fills = [];
       }
     }
 
@@ -81,7 +86,7 @@ namespace Creators {
    * Applies corner radius to a node
    */
   export function applyCornerRadius(
-    node: RectangleNode | FrameNode,
+    node: RectangleNode | FrameNode | ComponentNode,
     style: Types.NodeStyle,
   ): void {
     if (style.radius === undefined) return;
@@ -97,10 +102,10 @@ namespace Creators {
   }
 
   /**
-   * Applies Auto Layout configuration to a frame
+   * Applies Auto Layout configuration to a frame or component
    */
   export function applyAutoLayout(
-    frame: FrameNode,
+    frame: FrameNode | ComponentNode,
     autoLayout: Types.AutoLayout,
   ): void {
     // Set layout mode
@@ -455,6 +460,253 @@ namespace Creators {
   }
 
   /**
+   * Creates a Figma Component node (similar to Frame but as a reusable component)
+   */
+  export async function createComponent(
+    jsonNode: Types.JSONNode,
+  ): Promise<ComponentNode> {
+    const component = figma.createComponent();
+    component.name = jsonNode.name;
+    component.x = jsonNode.rect[0] || 0;
+    component.y = jsonNode.rect[1] || 0;
+    component.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
+
+    if (jsonNode.style) {
+      applyCornerRadius(component, jsonNode.style);
+
+      if (jsonNode.style.clipsContent !== undefined) {
+        component.clipsContent = jsonNode.style.clipsContent;
+      }
+    }
+
+    // Apply Auto Layout
+    if (jsonNode.autoLayout) {
+      applyAutoLayout(component, jsonNode.autoLayout);
+    } else if (jsonNode.style?.padding) {
+      const padding = jsonNode.style.padding;
+      component.paddingTop = padding.top ?? 0;
+      component.paddingRight = padding.right ?? 0;
+      component.paddingBottom = padding.bottom ?? 0;
+      component.paddingLeft = padding.left ?? 0;
+    }
+
+    await applyCommonStyles(component as any, jsonNode);
+    return component;
+  }
+
+  /**
+   * Creates an instance of a registered component
+   * If overrides are specified, detaches to a frame so children can be modified
+   */
+  export async function createInstance(
+    jsonNode: Types.JSONNode,
+    registry: Map<string, ComponentNode>,
+  ): Promise<InstanceNode | FrameNode> {
+    const componentId = jsonNode.instanceOf!;
+    const component = registry.get(componentId);
+
+    if (!component) {
+      throw new Error(
+        `Component '${componentId}' not found. Make sure the component is defined before its instances.`,
+      );
+    }
+
+    const instance = component.createInstance();
+    instance.name = jsonNode.name;
+    instance.x = jsonNode.rect[0] || 0;
+    instance.y = jsonNode.rect[1] || 0;
+
+    // If overrides are specified, detach to frame so we can modify children
+    if (jsonNode.overrides && Object.keys(jsonNode.overrides).length > 0) {
+      const detachedFrame = instance.detachInstance();
+      detachedFrame.name = jsonNode.name;
+      await applyFrameOverrides(detachedFrame, jsonNode.overrides);
+      return detachedFrame;
+    }
+
+    return instance;
+  }
+
+  /**
+   * Applies overrides to a detached frame (formerly instance)
+   */
+  async function applyFrameOverrides(
+    frame: FrameNode,
+    overrides: Types.InstanceOverrides,
+  ): Promise<void> {
+    // Override text content by node name
+    if (overrides.texts) {
+      for (const [nodeName, content] of Object.entries(overrides.texts)) {
+        const textNode = frame.findOne(
+          (n) => n.name === nodeName && n.type === "TEXT",
+        ) as TextNode | null;
+
+        if (textNode) {
+          try {
+            const fontName = textNode.fontName;
+            if (fontName !== figma.mixed) {
+              await figma.loadFontAsync(fontName);
+            }
+            textNode.characters = content;
+          } catch (e) {
+            console.error(`Could not override text for '${nodeName}':`, e);
+          }
+        } else {
+          console.warn(`Text node '${nodeName}' not found in '${frame.name}'`);
+        }
+      }
+    }
+
+    // Override visibility by node name
+    if (overrides.visible) {
+      for (const [nodeName, isVisible] of Object.entries(overrides.visible)) {
+        const node = frame.findOne((n) => n.name === nodeName);
+        if (node) {
+          node.visible = isVisible;
+        }
+      }
+    }
+  }
+
+  /**
+   * Applies overrides to an instance
+   */
+  async function applyInstanceOverrides(
+    instance: InstanceNode,
+    overrides: Types.InstanceOverrides,
+  ): Promise<void> {
+    // Override text content by node name
+    if (overrides.texts) {
+      for (const [nodeName, content] of Object.entries(overrides.texts)) {
+        // Find all text nodes and match by name
+        const allNodes = instance.findAll((n) => n.type === "TEXT");
+        const textNode = allNodes.find((n) => n.name === nodeName) as
+          | TextNode
+          | undefined;
+
+        if (textNode) {
+          try {
+            // Load the font before modifying text
+            const fontName = textNode.fontName;
+            if (fontName !== figma.mixed) {
+              await figma.loadFontAsync(fontName);
+            }
+            textNode.characters = content;
+          } catch (e) {
+            console.error(`Could not override text for '${nodeName}':`, e);
+          }
+        } else {
+          console.warn(
+            `Text node '${nodeName}' not found in instance '${instance.name}'. Available text nodes:`,
+            allNodes.map((n) => n.name),
+          );
+        }
+      }
+    }
+
+    // Override visibility by node name
+    if (overrides.visible) {
+      for (const [nodeName, isVisible] of Object.entries(overrides.visible)) {
+        const node = instance.findOne((n) => n.name === nodeName);
+        if (node) {
+          node.visible = isVisible;
+        }
+      }
+    }
+  }
+
+  /**
+   * Creates an icon from Iconify API
+   * Fetches SVG and converts to Figma vector
+   */
+  export async function createIcon(
+    jsonNode: Types.JSONNode,
+  ): Promise<FrameNode> {
+    const iconConfig = jsonNode.icon;
+    if (!iconConfig || !iconConfig.name) {
+      throw new Error(
+        `Icon node '${jsonNode.name}' requires icon.name property`,
+      );
+    }
+
+    // Parse icon name (format: "prefix:name")
+    const [prefix, name] = iconConfig.name.split(":");
+    if (!prefix || !name) {
+      throw new Error(
+        `Invalid icon name '${iconConfig.name}'. Use format 'prefix:name' (e.g., 'mdi:home')`,
+      );
+    }
+
+    // Fetch SVG from Iconify API
+    const iconUrl = `https://api.iconify.design/${prefix}/${name}.svg`;
+    let svgData: string;
+
+    try {
+      const response = await fetch(iconUrl);
+      if (!response.ok) {
+        throw new Error(`Icon '${iconConfig.name}' not found`);
+      }
+      svgData = await response.text();
+    } catch (error) {
+      throw new Error(
+        `Failed to fetch icon '${iconConfig.name}': ${error instanceof Error ? error.message : "Unknown error"}`,
+      );
+    }
+
+    // Create Figma node from SVG
+    let iconFrame: FrameNode;
+    try {
+      const svgNode = figma.createNodeFromSvg(svgData);
+      iconFrame = svgNode;
+    } catch (error) {
+      throw new Error(
+        `Failed to create icon from SVG: ${error instanceof Error ? error.message : "Unknown error"}`,
+      );
+    }
+
+    // Set name and position
+    iconFrame.name = jsonNode.name;
+    iconFrame.x = jsonNode.rect[0] || 0;
+    iconFrame.y = jsonNode.rect[1] || 0;
+
+    // Resize icon to specified dimensions
+    const targetWidth = jsonNode.rect[2] || 24;
+    const targetHeight = jsonNode.rect[3] || 24;
+    iconFrame.resize(targetWidth, targetHeight);
+
+    // Apply color to all vector children
+    if (iconConfig.color) {
+      const fillColor: SolidPaint = {
+        type: "SOLID",
+        color: Converters.toFigmaColor(iconConfig.color),
+        opacity: iconConfig.color.a ?? 1,
+      };
+
+      // Find all vector nodes and apply color
+      const vectors = iconFrame.findAll(
+        (node) => node.type === "VECTOR" || node.type === "BOOLEAN_OPERATION",
+      );
+      for (const vector of vectors) {
+        if ("fills" in vector) {
+          (vector as VectorNode).fills = [fillColor];
+        }
+      }
+    }
+
+    // Apply layout child properties if in auto-layout parent
+    if (jsonNode.layoutChild) {
+      applyLayoutChild(iconFrame, jsonNode.layoutChild);
+    }
+
+    // Apply constraints
+    if (jsonNode.constraints) {
+      applyConstraints(iconFrame, jsonNode.constraints);
+    }
+
+    return iconFrame;
+  }
+
+  /**
    * Factory function to create nodes
    */
   export async function createNode(
@@ -463,6 +715,8 @@ namespace Creators {
     switch (jsonNode.type) {
       case "frame":
         return await createFrame(jsonNode);
+      case "component":
+        return await createComponent(jsonNode);
       case "rectangle":
         return await createRectangle(jsonNode);
       case "text":
@@ -471,6 +725,8 @@ namespace Creators {
         return await createEllipse(jsonNode);
       case "line":
         return await createLine(jsonNode);
+      case "icon":
+        return await createIcon(jsonNode);
       default:
         throw new Error(`Unknown node type: ${jsonNode.type}`);
     }

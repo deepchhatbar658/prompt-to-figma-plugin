@@ -2,20 +2,54 @@
 // Hierarchy building logic
 var Builders;
 (function (Builders) {
+    // Component registry to store created components for instance creation
+    const componentRegistry = new Map();
+    /**
+     * Clears the component registry (call before new builds)
+     */
+    function clearComponentRegistry() {
+        componentRegistry.clear();
+    }
+    Builders.clearComponentRegistry = clearComponentRegistry;
+    /**
+     * Gets the component registry
+     */
+    function getComponentRegistry() {
+        return componentRegistry;
+    }
+    Builders.getComponentRegistry = getComponentRegistry;
     /**
      * Builds a hierarchy of Figma nodes from JSON input
+     * Uses two-pass approach: builds components first, then instances
      */
     async function buildHierarchy(input) {
-        const sortedNodes = [...input.nodes].sort((a, b) => {
+        // Clear registry for fresh builds
+        componentRegistry.clear();
+        // Separate nodes into non-instances and instances
+        const nonInstanceNodes = input.nodes.filter((n) => n.type !== "instance");
+        const instanceNodes = input.nodes.filter((n) => n.type === "instance");
+        // Sort non-instance nodes by depth then order
+        const sortedNonInstances = [...nonInstanceNodes].sort((a, b) => {
+            if (a.depth !== b.depth)
+                return a.depth - b.depth;
+            return a.order - b.order;
+        });
+        // Sort instance nodes by depth then order
+        const sortedInstances = [...instanceNodes].sort((a, b) => {
             if (a.depth !== b.depth)
                 return a.depth - b.depth;
             return a.order - b.order;
         });
         const nodeMap = new Map();
         const rootNodes = [];
-        for (const jsonNode of sortedNodes) {
+        // PASS 1: Build all non-instance nodes (components, frames, etc.)
+        for (const jsonNode of sortedNonInstances) {
             const figmaNode = await Creators.createNode(jsonNode);
             nodeMap.set(jsonNode.id, figmaNode);
+            // Register components for later instance creation
+            if (jsonNode.type === "component" && jsonNode.componentId) {
+                componentRegistry.set(jsonNode.componentId, figmaNode);
+            }
             if (jsonNode.parentId === -1 || jsonNode.parentId === 0) {
                 figma.currentPage.appendChild(figmaNode);
                 rootNodes.push(figmaNode);
@@ -29,13 +63,11 @@ var Builders;
                     if (parentFrame.layoutMode === "NONE") {
                         figmaNode.x = jsonNode.rect[0] || 0;
                         figmaNode.y = jsonNode.rect[1] || 0;
-                        // Apply constraints for non-auto-layout children
                         if (jsonNode.constraints && "constraints" in figmaNode) {
                             Creators.applyConstraints(figmaNode, jsonNode.constraints);
                         }
                     }
                     else {
-                        // Apply layout child properties for auto-layout children
                         if (jsonNode.layoutChild) {
                             Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
                         }
@@ -47,7 +79,39 @@ var Builders;
                 }
             }
         }
-        return { count: sortedNodes.length, rootNodes };
+        // PASS 2: Build all instance nodes (components are now complete with children)
+        for (const jsonNode of sortedInstances) {
+            const figmaNode = await Creators.createInstance(jsonNode, componentRegistry);
+            nodeMap.set(jsonNode.id, figmaNode);
+            if (jsonNode.parentId === -1 || jsonNode.parentId === 0) {
+                figma.currentPage.appendChild(figmaNode);
+                rootNodes.push(figmaNode);
+            }
+            else {
+                const parent = nodeMap.get(jsonNode.parentId);
+                if (parent && "appendChild" in parent) {
+                    const parentFrame = parent;
+                    parentFrame.appendChild(figmaNode);
+                    if (parentFrame.layoutMode === "NONE") {
+                        figmaNode.x = jsonNode.rect[0] || 0;
+                        figmaNode.y = jsonNode.rect[1] || 0;
+                        if (jsonNode.constraints && "constraints" in figmaNode) {
+                            Creators.applyConstraints(figmaNode, jsonNode.constraints);
+                        }
+                    }
+                    else {
+                        if (jsonNode.layoutChild) {
+                            Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
+                        }
+                    }
+                }
+                else {
+                    figma.currentPage.appendChild(figmaNode);
+                    rootNodes.push(figmaNode);
+                }
+            }
+        }
+        return { count: input.nodes.length, rootNodes };
     }
     Builders.buildHierarchy = buildHierarchy;
 })(Builders || (Builders = {}));
@@ -192,20 +256,26 @@ var Creators;
         if (!style)
             return;
         // Apply backgrounds/fills (async for image support)
-        if (style.backgrounds && style.backgrounds.length > 0) {
-            const fills = [];
-            for (const bg of style.backgrounds) {
-                if (bg.type === "IMAGE" && bg.imageUrl) {
-                    const imageFill = await Converters.convertImageFill(bg);
-                    if (imageFill)
-                        fills.push(imageFill);
+        if (style.backgrounds) {
+            if (style.backgrounds.length > 0) {
+                const fills = [];
+                for (const bg of style.backgrounds) {
+                    if (bg.type === "IMAGE" && bg.imageUrl) {
+                        const imageFill = await Converters.convertImageFill(bg);
+                        if (imageFill)
+                            fills.push(imageFill);
+                    }
+                    else {
+                        fills.push(Converters.convertBackground(bg));
+                    }
                 }
-                else {
-                    fills.push(Converters.convertBackground(bg));
+                if (fills.length > 0) {
+                    node.fills = fills;
                 }
             }
-            if (fills.length > 0) {
-                node.fills = fills;
+            else {
+                // Empty backgrounds array means transparent (no fills)
+                node.fills = [];
             }
         }
         // Apply stroke
@@ -272,7 +342,7 @@ var Creators;
     }
     Creators.applyCornerRadius = applyCornerRadius;
     /**
-     * Applies Auto Layout configuration to a frame
+     * Applies Auto Layout configuration to a frame or component
      */
     function applyAutoLayout(frame, autoLayout) {
         var _a, _b, _c, _d;
@@ -582,12 +652,213 @@ var Creators;
     }
     Creators.createLine = createLine;
     /**
+     * Creates a Figma Component node (similar to Frame but as a reusable component)
+     */
+    async function createComponent(jsonNode) {
+        var _a, _b, _c, _d, _e;
+        const component = figma.createComponent();
+        component.name = jsonNode.name;
+        component.x = jsonNode.rect[0] || 0;
+        component.y = jsonNode.rect[1] || 0;
+        component.resize(jsonNode.rect[2] || 100, jsonNode.rect[3] || 100);
+        if (jsonNode.style) {
+            applyCornerRadius(component, jsonNode.style);
+            if (jsonNode.style.clipsContent !== undefined) {
+                component.clipsContent = jsonNode.style.clipsContent;
+            }
+        }
+        // Apply Auto Layout
+        if (jsonNode.autoLayout) {
+            applyAutoLayout(component, jsonNode.autoLayout);
+        }
+        else if ((_a = jsonNode.style) === null || _a === void 0 ? void 0 : _a.padding) {
+            const padding = jsonNode.style.padding;
+            component.paddingTop = (_b = padding.top) !== null && _b !== void 0 ? _b : 0;
+            component.paddingRight = (_c = padding.right) !== null && _c !== void 0 ? _c : 0;
+            component.paddingBottom = (_d = padding.bottom) !== null && _d !== void 0 ? _d : 0;
+            component.paddingLeft = (_e = padding.left) !== null && _e !== void 0 ? _e : 0;
+        }
+        await applyCommonStyles(component, jsonNode);
+        return component;
+    }
+    Creators.createComponent = createComponent;
+    /**
+     * Creates an instance of a registered component
+     * If overrides are specified, detaches to a frame so children can be modified
+     */
+    async function createInstance(jsonNode, registry) {
+        const componentId = jsonNode.instanceOf;
+        const component = registry.get(componentId);
+        if (!component) {
+            throw new Error(`Component '${componentId}' not found. Make sure the component is defined before its instances.`);
+        }
+        const instance = component.createInstance();
+        instance.name = jsonNode.name;
+        instance.x = jsonNode.rect[0] || 0;
+        instance.y = jsonNode.rect[1] || 0;
+        // If overrides are specified, detach to frame so we can modify children
+        if (jsonNode.overrides && Object.keys(jsonNode.overrides).length > 0) {
+            const detachedFrame = instance.detachInstance();
+            detachedFrame.name = jsonNode.name;
+            await applyFrameOverrides(detachedFrame, jsonNode.overrides);
+            return detachedFrame;
+        }
+        return instance;
+    }
+    Creators.createInstance = createInstance;
+    /**
+     * Applies overrides to a detached frame (formerly instance)
+     */
+    async function applyFrameOverrides(frame, overrides) {
+        // Override text content by node name
+        if (overrides.texts) {
+            for (const [nodeName, content] of Object.entries(overrides.texts)) {
+                const textNode = frame.findOne((n) => n.name === nodeName && n.type === "TEXT");
+                if (textNode) {
+                    try {
+                        const fontName = textNode.fontName;
+                        if (fontName !== figma.mixed) {
+                            await figma.loadFontAsync(fontName);
+                        }
+                        textNode.characters = content;
+                    }
+                    catch (e) {
+                        console.error(`Could not override text for '${nodeName}':`, e);
+                    }
+                }
+                else {
+                    console.warn(`Text node '${nodeName}' not found in '${frame.name}'`);
+                }
+            }
+        }
+        // Override visibility by node name
+        if (overrides.visible) {
+            for (const [nodeName, isVisible] of Object.entries(overrides.visible)) {
+                const node = frame.findOne((n) => n.name === nodeName);
+                if (node) {
+                    node.visible = isVisible;
+                }
+            }
+        }
+    }
+    /**
+     * Applies overrides to an instance
+     */
+    async function applyInstanceOverrides(instance, overrides) {
+        // Override text content by node name
+        if (overrides.texts) {
+            for (const [nodeName, content] of Object.entries(overrides.texts)) {
+                // Find all text nodes and match by name
+                const allNodes = instance.findAll((n) => n.type === "TEXT");
+                const textNode = allNodes.find((n) => n.name === nodeName);
+                if (textNode) {
+                    try {
+                        // Load the font before modifying text
+                        const fontName = textNode.fontName;
+                        if (fontName !== figma.mixed) {
+                            await figma.loadFontAsync(fontName);
+                        }
+                        textNode.characters = content;
+                    }
+                    catch (e) {
+                        console.error(`Could not override text for '${nodeName}':`, e);
+                    }
+                }
+                else {
+                    console.warn(`Text node '${nodeName}' not found in instance '${instance.name}'. Available text nodes:`, allNodes.map((n) => n.name));
+                }
+            }
+        }
+        // Override visibility by node name
+        if (overrides.visible) {
+            for (const [nodeName, isVisible] of Object.entries(overrides.visible)) {
+                const node = instance.findOne((n) => n.name === nodeName);
+                if (node) {
+                    node.visible = isVisible;
+                }
+            }
+        }
+    }
+    /**
+     * Creates an icon from Iconify API
+     * Fetches SVG and converts to Figma vector
+     */
+    async function createIcon(jsonNode) {
+        var _a;
+        const iconConfig = jsonNode.icon;
+        if (!iconConfig || !iconConfig.name) {
+            throw new Error(`Icon node '${jsonNode.name}' requires icon.name property`);
+        }
+        // Parse icon name (format: "prefix:name")
+        const [prefix, name] = iconConfig.name.split(":");
+        if (!prefix || !name) {
+            throw new Error(`Invalid icon name '${iconConfig.name}'. Use format 'prefix:name' (e.g., 'mdi:home')`);
+        }
+        // Fetch SVG from Iconify API
+        const iconUrl = `https://api.iconify.design/${prefix}/${name}.svg`;
+        let svgData;
+        try {
+            const response = await fetch(iconUrl);
+            if (!response.ok) {
+                throw new Error(`Icon '${iconConfig.name}' not found`);
+            }
+            svgData = await response.text();
+        }
+        catch (error) {
+            throw new Error(`Failed to fetch icon '${iconConfig.name}': ${error instanceof Error ? error.message : "Unknown error"}`);
+        }
+        // Create Figma node from SVG
+        let iconFrame;
+        try {
+            const svgNode = figma.createNodeFromSvg(svgData);
+            iconFrame = svgNode;
+        }
+        catch (error) {
+            throw new Error(`Failed to create icon from SVG: ${error instanceof Error ? error.message : "Unknown error"}`);
+        }
+        // Set name and position
+        iconFrame.name = jsonNode.name;
+        iconFrame.x = jsonNode.rect[0] || 0;
+        iconFrame.y = jsonNode.rect[1] || 0;
+        // Resize icon to specified dimensions
+        const targetWidth = jsonNode.rect[2] || 24;
+        const targetHeight = jsonNode.rect[3] || 24;
+        iconFrame.resize(targetWidth, targetHeight);
+        // Apply color to all vector children
+        if (iconConfig.color) {
+            const fillColor = {
+                type: "SOLID",
+                color: Converters.toFigmaColor(iconConfig.color),
+                opacity: (_a = iconConfig.color.a) !== null && _a !== void 0 ? _a : 1,
+            };
+            // Find all vector nodes and apply color
+            const vectors = iconFrame.findAll((node) => node.type === "VECTOR" || node.type === "BOOLEAN_OPERATION");
+            for (const vector of vectors) {
+                if ("fills" in vector) {
+                    vector.fills = [fillColor];
+                }
+            }
+        }
+        // Apply layout child properties if in auto-layout parent
+        if (jsonNode.layoutChild) {
+            applyLayoutChild(iconFrame, jsonNode.layoutChild);
+        }
+        // Apply constraints
+        if (jsonNode.constraints) {
+            applyConstraints(iconFrame, jsonNode.constraints);
+        }
+        return iconFrame;
+    }
+    Creators.createIcon = createIcon;
+    /**
      * Factory function to create nodes
      */
     async function createNode(jsonNode) {
         switch (jsonNode.type) {
             case "frame":
                 return await createFrame(jsonNode);
+            case "component":
+                return await createComponent(jsonNode);
             case "rectangle":
                 return await createRectangle(jsonNode);
             case "text":
@@ -596,6 +867,8 @@ var Creators;
                 return await createEllipse(jsonNode);
             case "line":
                 return await createLine(jsonNode);
+            case "icon":
+                return await createIcon(jsonNode);
             default:
                 throw new Error(`Unknown node type: ${jsonNode.type}`);
         }
@@ -730,7 +1003,7 @@ var Validators;
      * Validates a single JSON node
      */
     function validateNode(node, index) {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
         const errors = [];
         const prefix = `nodes[${index}]`;
         // Required fields
@@ -750,7 +1023,16 @@ var Validators;
             errors.push(`${prefix}.order is required and must be a number`);
         }
         // Node type validation
-        const validTypes = ["frame", "rectangle", "text", "ellipse", "line"];
+        const validTypes = [
+            "frame",
+            "rectangle",
+            "text",
+            "ellipse",
+            "line",
+            "component",
+            "instance",
+            "icon",
+        ];
         if (!validTypes.includes(node.type)) {
             errors.push(`${prefix}.type must be one of: ${validTypes.join(", ")}`);
         }
@@ -758,23 +1040,43 @@ var Validators;
         if (!Array.isArray(node.rect) || node.rect.length < 4) {
             errors.push(`${prefix}.rect must be an array with at least 4 elements [x, y, width, height]`);
         }
+        // Component validation
+        if (node.type === "component" && !node.componentId) {
+            errors.push(`${prefix} component node requires 'componentId' property`);
+        }
+        // Instance validation
+        if (node.type === "instance" && !node.instanceOf) {
+            errors.push(`${prefix} instance node requires 'instanceOf' property`);
+        }
         // Text node validation
         if (node.type === "text" &&
             (!node.text || typeof node.text.content !== "string")) {
             errors.push(`${prefix}.text.content is required for text nodes`);
         }
+        // Icon node validation
+        if (node.type === "icon") {
+            if (!node.icon || !node.icon.name) {
+                errors.push(`${prefix}.icon.name is required for icon nodes`);
+            }
+            else if (!node.icon.name.includes(":")) {
+                errors.push(`${prefix}.icon.name must be in format 'prefix:name' (e.g., 'mdi:home')`);
+            }
+            if ((_a = node.icon) === null || _a === void 0 ? void 0 : _a.color) {
+                errors.push(...validateColor(node.icon.color, `${prefix}.icon.color`));
+            }
+        }
         // Style color validations
-        if ((_b = (_a = node.style) === null || _a === void 0 ? void 0 : _a.stroke) === null || _b === void 0 ? void 0 : _b.color) {
+        if ((_c = (_b = node.style) === null || _b === void 0 ? void 0 : _b.stroke) === null || _c === void 0 ? void 0 : _c.color) {
             errors.push(...validateColor(node.style.stroke.color, `${prefix}.style.stroke.color`));
         }
-        if ((_c = node.style) === null || _c === void 0 ? void 0 : _c.backgrounds) {
+        if ((_d = node.style) === null || _d === void 0 ? void 0 : _d.backgrounds) {
             node.style.backgrounds.forEach((bg, bgIndex) => {
                 if (bg.color) {
                     errors.push(...validateColor(bg.color, `${prefix}.style.backgrounds[${bgIndex}].color`));
                 }
             });
         }
-        if ((_d = node.text) === null || _d === void 0 ? void 0 : _d.color) {
+        if ((_e = node.text) === null || _e === void 0 ? void 0 : _e.color) {
             errors.push(...validateColor(node.text.color, `${prefix}.text.color`));
         }
         // Auto Layout validation
@@ -786,32 +1088,32 @@ var Validators;
             errors.push(...validateConstraints(node.constraints, prefix));
         }
         // Enhanced text properties validation
-        if ((_e = node.text) === null || _e === void 0 ? void 0 : _e.textDecoration) {
+        if ((_f = node.text) === null || _f === void 0 ? void 0 : _f.textDecoration) {
             const validDecorations = ["NONE", "UNDERLINE", "STRIKETHROUGH"];
             if (!validDecorations.includes(node.text.textDecoration)) {
                 errors.push(`${prefix}.text.textDecoration must be one of: ${validDecorations.join(", ")}`);
             }
         }
-        if ((_f = node.text) === null || _f === void 0 ? void 0 : _f.textCase) {
+        if ((_g = node.text) === null || _g === void 0 ? void 0 : _g.textCase) {
             const validCases = ["ORIGINAL", "UPPER", "LOWER", "TITLE"];
             if (!validCases.includes(node.text.textCase)) {
                 errors.push(`${prefix}.text.textCase must be one of: ${validCases.join(", ")}`);
             }
         }
-        if ((_g = node.text) === null || _g === void 0 ? void 0 : _g.textAutoResize) {
+        if ((_h = node.text) === null || _h === void 0 ? void 0 : _h.textAutoResize) {
             const validModes = ["NONE", "WIDTH_AND_HEIGHT", "HEIGHT", "TRUNCATE"];
             if (!validModes.includes(node.text.textAutoResize)) {
                 errors.push(`${prefix}.text.textAutoResize must be one of: ${validModes.join(", ")}`);
             }
         }
-        if ((_h = node.text) === null || _h === void 0 ? void 0 : _h.verticalAlign) {
+        if ((_j = node.text) === null || _j === void 0 ? void 0 : _j.verticalAlign) {
             const validAligns = ["TOP", "CENTER", "BOTTOM"];
             if (!validAligns.includes(node.text.verticalAlign)) {
                 errors.push(`${prefix}.text.verticalAlign must be one of: ${validAligns.join(", ")}`);
             }
         }
         // Image background scaleMode validation
-        if ((_j = node.style) === null || _j === void 0 ? void 0 : _j.backgrounds) {
+        if ((_k = node.style) === null || _k === void 0 ? void 0 : _k.backgrounds) {
             node.style.backgrounds.forEach((bg, bgIndex) => {
                 if (bg.type === "IMAGE" && bg.scaleMode) {
                     const validModes = ["FILL", "FIT", "CROP", "TILE"];

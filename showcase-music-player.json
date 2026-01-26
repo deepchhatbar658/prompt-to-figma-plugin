@@ -23,11 +23,15 @@
             "gradientStops": [
               {
                 "position": 0,
-                "color": { "r": 0.08, "g": 0.05, "b": 0.15, "a": 1 }
+                "color": { "r": 0.06, "g": 0.02, "b": 0.12, "a": 1 }
+              },
+              {
+                "position": 0.5,
+                "color": { "r": 0.08, "g": 0.04, "b": 0.18, "a": 1 }
               },
               {
                 "position": 1,
-                "color": { "r": 0.02, "g": 0.02, "b": 0.05, "a": 1 }
+                "color": { "r": 0.02, "g": 0.01, "b": 0.05, "a": 1 }
               }
             ]
           }
@@ -77,10 +81,10 @@
       "name": "Status Icons",
       "order": 1,
       "type": "frame",
-      "rect": [0, 0, 70, 18],
+      "rect": [0, 0, 80, 18],
       "autoLayout": {
         "mode": "HORIZONTAL",
-        "spacing": 6,
+        "spacing": 8,
         "primaryAxisAlign": "MAX",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "AUTO",
@@ -94,130 +98,111 @@
       "parentId": 4,
       "name": "Signal",
       "order": 0,
-      "type": "frame",
-      "rect": [0, 0, 18, 12],
-      "autoLayout": {
-        "mode": "HORIZONTAL",
-        "spacing": 2,
-        "primaryAxisAlign": "MAX",
-        "counterAxisAlign": "MAX",
-        "primaryAxisSizing": "AUTO",
-        "counterAxisSizing": "FIXED"
-      },
-      "style": { "backgrounds": [] }
+      "type": "icon",
+      "rect": [0, 0, 18, 18],
+      "icon": {
+        "name": "mdi:signal-cellular-3",
+        "color": { "r": 1, "g": 1, "b": 1 }
+      }
     },
     {
       "id": 6,
-      "depth": 4,
-      "parentId": 5,
-      "name": "Bar1",
-      "order": 0,
-      "type": "rectangle",
-      "rect": [0, 0, 3, 4],
-      "style": {
-        "radius": 1,
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
-      }
+      "depth": 3,
+      "parentId": 4,
+      "name": "WiFi",
+      "order": 1,
+      "type": "icon",
+      "rect": [0, 0, 18, 18],
+      "icon": { "name": "mdi:wifi", "color": { "r": 1, "g": 1, "b": 1 } }
     },
     {
       "id": 7,
-      "depth": 4,
-      "parentId": 5,
-      "name": "Bar2",
-      "order": 1,
-      "type": "rectangle",
-      "rect": [0, 0, 3, 6],
-      "style": {
-        "radius": 1,
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
-      }
-    },
-    {
-      "id": 8,
-      "depth": 4,
-      "parentId": 5,
-      "name": "Bar3",
+      "depth": 3,
+      "parentId": 4,
+      "name": "Battery",
       "order": 2,
-      "type": "rectangle",
-      "rect": [0, 0, 3, 9],
-      "style": {
-        "radius": 1,
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
-      }
-    },
-    {
-      "id": 9,
-      "depth": 4,
-      "parentId": 5,
-      "name": "Bar4",
-      "order": 3,
-      "type": "rectangle",
-      "rect": [0, 0, 3, 12],
-      "style": {
-        "radius": 1,
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
+      "type": "icon",
+      "rect": [0, 0, 24, 18],
+      "icon": {
+        "name": "mdi:battery-80",
+        "color": { "r": 0.3, "g": 0.9, "b": 0.4 }
       }
     },
     {
       "id": 10,
-      "depth": 3,
-      "parentId": 4,
-      "name": "Battery",
+      "depth": 1,
+      "parentId": 1,
+      "name": "Header",
       "order": 1,
       "type": "frame",
-      "rect": [0, 0, 28, 14],
+      "rect": [0, 0, 390, 56],
       "autoLayout": {
         "mode": "HORIZONTAL",
-        "spacing": 2,
-        "padding": { "top": 2, "right": 2, "bottom": 2, "left": 2 },
-        "primaryAxisAlign": "MIN",
+        "spacing": 0,
+        "padding": { "top": 8, "right": 24, "bottom": 8, "left": 24 },
+        "primaryAxisAlign": "SPACE_BETWEEN",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "FIXED",
-        "counterAxisSizing": "FIXED"
+        "counterAxisSizing": "AUTO"
       },
-      "style": {
-        "radius": 4,
-        "stroke": { "color": { "r": 1, "g": 1, "b": 1, "a": 0.5 }, "weight": 1 }
-      }
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
     },
     {
       "id": 11,
-      "depth": 4,
+      "depth": 2,
       "parentId": 10,
-      "name": "Battery Fill",
+      "name": "Back",
       "order": 0,
-      "type": "rectangle",
-      "rect": [0, 0, 18, 10],
-      "style": {
-        "radius": 2,
-        "backgrounds": [
-          {
-            "type": "SOLID",
-            "color": { "r": 0.3, "g": 0.85, "b": 0.4, "a": 1 }
-          }
-        ]
+      "type": "icon",
+      "rect": [0, 0, 28, 28],
+      "icon": {
+        "name": "lucide:chevron-down",
+        "color": { "r": 1, "g": 1, "b": 1 }
       }
     },
     {
       "id": 12,
+      "depth": 2,
+      "parentId": 10,
+      "name": "Now Playing",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 120, 16],
+      "text": {
+        "content": "NOW PLAYING",
+        "fontSize": 11,
+        "fontWeight": "Bold",
+        "textAlign": "center",
+        "letterSpacing": 1.5,
+        "color": { "r": 0.6, "g": 0.55, "b": 0.7, "a": 1 }
+      }
+    },
+    {
+      "id": 13,
+      "depth": 2,
+      "parentId": 10,
+      "name": "Menu",
+      "order": 2,
+      "type": "icon",
+      "rect": [0, 0, 28, 28],
+      "icon": {
+        "name": "lucide:more-horizontal",
+        "color": { "r": 1, "g": 1, "b": 1 }
+      }
+    },
+    {
+      "id": 20,
       "depth": 1,
       "parentId": 1,
       "name": "Album Art Section",
-      "order": 1,
+      "order": 2,
       "type": "frame",
-      "rect": [0, 0, 390, 420],
+      "rect": [0, 0, 390, 380],
       "autoLayout": {
         "mode": "VERTICAL",
-        "spacing": 28,
-        "padding": { "top": 16, "right": 40, "bottom": 32, "left": 40 },
+        "spacing": 32,
+        "padding": { "top": 16, "right": 40, "bottom": 24, "left": 40 },
         "primaryAxisAlign": "CENTER",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "AUTO",
@@ -227,15 +212,15 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 13,
+      "id": 21,
       "depth": 2,
-      "parentId": 12,
+      "parentId": 20,
       "name": "Album Cover",
       "order": 0,
       "type": "frame",
       "rect": [0, 0, 280, 280],
       "style": {
-        "radius": 20,
+        "radius": 24,
         "backgrounds": [
           {
             "type": "IMAGE",
@@ -246,8 +231,8 @@
         "effects": [
           {
             "type": "DROP_SHADOW",
-            "color": { "r": 0.5, "g": 0.2, "b": 0.8, "a": 0.5 },
-            "offset": { "x": 0, "y": 24 },
+            "color": { "r": 0.6, "g": 0.2, "b": 0.9, "a": 0.6 },
+            "offset": { "x": 0, "y": 32 },
             "radius": 80
           }
         ],
@@ -255,71 +240,97 @@
       }
     },
     {
-      "id": 14,
+      "id": 22,
       "depth": 2,
-      "parentId": 12,
+      "parentId": 20,
       "name": "Song Info",
       "order": 1,
       "type": "frame",
       "rect": [0, 0, 310, 70],
       "autoLayout": {
-        "mode": "VERTICAL",
-        "spacing": 8,
-        "primaryAxisAlign": "CENTER",
+        "mode": "HORIZONTAL",
+        "spacing": 16,
+        "primaryAxisAlign": "SPACE_BETWEEN",
         "counterAxisAlign": "CENTER",
-        "primaryAxisSizing": "AUTO",
+        "primaryAxisSizing": "FIXED",
         "counterAxisSizing": "AUTO"
       },
       "layoutChild": { "layoutAlign": "STRETCH" },
       "style": { "backgrounds": [] }
     },
     {
-      "id": 15,
+      "id": 23,
       "depth": 3,
-      "parentId": 14,
+      "parentId": 22,
+      "name": "Text Info",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 240, 60],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 6,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 24,
+      "depth": 4,
+      "parentId": 23,
       "name": "Song Title",
       "order": 0,
       "type": "text",
-      "rect": [0, 0, 310, 32],
-      "layoutChild": { "layoutAlign": "STRETCH" },
+      "rect": [0, 0, 240, 28],
       "text": {
         "content": "Midnight Dreams",
-        "fontSize": 24,
+        "fontSize": 22,
         "fontWeight": "Bold",
-        "textAlign": "center",
-        "textAutoResize": "HEIGHT",
         "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
       }
     },
     {
-      "id": 16,
-      "depth": 3,
-      "parentId": 14,
+      "id": 25,
+      "depth": 4,
+      "parentId": 23,
       "name": "Artist Name",
       "order": 1,
       "type": "text",
-      "rect": [0, 0, 310, 22],
-      "layoutChild": { "layoutAlign": "STRETCH" },
+      "rect": [0, 0, 240, 20],
       "text": {
-        "content": "aurora & the neon collective",
-        "fontSize": 15,
+        "content": "Aurora & The Neon Collective",
+        "fontSize": 14,
         "fontWeight": "Medium",
-        "textAlign": "center",
-        "textCase": "TITLE",
-        "color": { "r": 0.6, "g": 0.55, "b": 0.75, "a": 1 }
+        "color": { "r": 0.55, "g": 0.5, "b": 0.7, "a": 1 }
       }
     },
     {
-      "id": 17,
+      "id": 26,
+      "depth": 3,
+      "parentId": 22,
+      "name": "Like Button",
+      "order": 1,
+      "type": "icon",
+      "rect": [0, 0, 28, 28],
+      "icon": {
+        "name": "lucide:heart",
+        "color": { "r": 0.95, "g": 0.3, "b": 0.5 }
+      }
+    },
+    {
+      "id": 30,
       "depth": 1,
       "parentId": 1,
       "name": "Progress Section",
-      "order": 2,
+      "order": 3,
       "type": "frame",
-      "rect": [0, 0, 390, 50],
+      "rect": [0, 0, 390, 56],
       "autoLayout": {
         "mode": "VERTICAL",
-        "spacing": 10,
+        "spacing": 12,
         "padding": { "top": 0, "right": 32, "bottom": 0, "left": 32 },
         "primaryAxisAlign": "CENTER",
         "counterAxisAlign": "CENTER",
@@ -330,13 +341,13 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 18,
+      "id": 31,
       "depth": 2,
-      "parentId": 17,
+      "parentId": 30,
       "name": "Progress Bar BG",
       "order": 0,
       "type": "frame",
-      "rect": [0, 0, 326, 4],
+      "rect": [0, 0, 326, 6],
       "autoLayout": {
         "mode": "HORIZONTAL",
         "primaryAxisAlign": "MIN",
@@ -346,36 +357,36 @@
       },
       "layoutChild": { "layoutAlign": "STRETCH" },
       "style": {
-        "radius": 2,
+        "radius": 3,
         "backgrounds": [
           {
             "type": "SOLID",
-            "color": { "r": 0.2, "g": 0.18, "b": 0.28, "a": 1 }
+            "color": { "r": 0.15, "g": 0.12, "b": 0.22, "a": 1 }
           }
         ]
       }
     },
     {
-      "id": 19,
+      "id": 32,
       "depth": 3,
-      "parentId": 18,
+      "parentId": 31,
       "name": "Progress Fill",
       "order": 0,
       "type": "rectangle",
-      "rect": [0, 0, 130, 4],
+      "rect": [0, 0, 130, 6],
       "style": {
-        "radius": 2,
+        "radius": 3,
         "backgrounds": [
           {
             "type": "GRADIENT_LINEAR",
             "gradientStops": [
               {
                 "position": 0,
-                "color": { "r": 0.55, "g": 0.35, "b": 0.95, "a": 1 }
+                "color": { "r": 0.55, "g": 0.3, "b": 0.95, "a": 1 }
               },
               {
                 "position": 1,
-                "color": { "r": 0.85, "g": 0.45, "b": 0.75, "a": 1 }
+                "color": { "r": 0.9, "g": 0.4, "b": 0.7, "a": 1 }
               }
             ]
           }
@@ -383,13 +394,13 @@
       }
     },
     {
-      "id": 20,
+      "id": 33,
       "depth": 2,
-      "parentId": 17,
+      "parentId": 30,
       "name": "Time Labels",
       "order": 1,
       "type": "frame",
-      "rect": [0, 0, 326, 18],
+      "rect": [0, 0, 326, 16],
       "autoLayout": {
         "mode": "HORIZONTAL",
         "primaryAxisAlign": "SPACE_BETWEEN",
@@ -401,47 +412,47 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 21,
+      "id": 34,
       "depth": 3,
-      "parentId": 20,
+      "parentId": 33,
       "name": "Current Time",
       "order": 0,
       "type": "text",
-      "rect": [0, 0, 40, 16],
+      "rect": [0, 0, 40, 14],
       "text": {
         "content": "1:24",
         "fontSize": 12,
         "fontWeight": "Medium",
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+        "color": { "r": 0.45, "g": 0.4, "b": 0.55, "a": 1 }
       }
     },
     {
-      "id": 22,
+      "id": 35,
       "depth": 3,
-      "parentId": 20,
+      "parentId": 33,
       "name": "Total Time",
       "order": 1,
       "type": "text",
-      "rect": [0, 0, 40, 16],
+      "rect": [0, 0, 40, 14],
       "text": {
         "content": "3:45",
         "fontSize": 12,
         "fontWeight": "Medium",
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+        "color": { "r": 0.45, "g": 0.4, "b": 0.55, "a": 1 }
       }
     },
     {
-      "id": 23,
+      "id": 40,
       "depth": 1,
       "parentId": 1,
       "name": "Controls",
-      "order": 3,
+      "order": 4,
       "type": "frame",
       "rect": [0, 0, 390, 100],
       "autoLayout": {
         "mode": "HORIZONTAL",
-        "spacing": 32,
-        "padding": { "top": 16, "right": 40, "bottom": 24, "left": 40 },
+        "spacing": 28,
+        "padding": { "top": 16, "right": 40, "bottom": 20, "left": 40 },
         "primaryAxisAlign": "CENTER",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "FIXED",
@@ -451,114 +462,39 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 24,
+      "id": 41,
       "depth": 2,
-      "parentId": 23,
-      "name": "Shuffle Icon",
+      "parentId": 40,
+      "name": "Shuffle",
       "order": 0,
-      "type": "frame",
+      "type": "icon",
       "rect": [0, 0, 24, 24],
-      "autoLayout": {
-        "mode": "VERTICAL",
-        "spacing": 4,
-        "primaryAxisAlign": "CENTER",
-        "counterAxisAlign": "CENTER",
-        "primaryAxisSizing": "FIXED",
-        "counterAxisSizing": "FIXED"
-      },
-      "style": { "backgrounds": [] }
-    },
-    {
-      "id": 25,
-      "depth": 3,
-      "parentId": 24,
-      "name": "Line1",
-      "order": 0,
-      "type": "rectangle",
-      "rect": [0, 0, 16, 2],
-      "style": {
-        "radius": 1,
-        "backgrounds": [
-          {
-            "type": "SOLID",
-            "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
-          }
-        ]
+      "icon": {
+        "name": "lucide:shuffle",
+        "color": { "r": 0.5, "g": 0.45, "b": 0.6 }
       }
     },
     {
-      "id": 26,
-      "depth": 3,
-      "parentId": 24,
-      "name": "Line2",
-      "order": 1,
-      "type": "rectangle",
-      "rect": [0, 0, 16, 2],
-      "style": {
-        "radius": 1,
-        "backgrounds": [
-          {
-            "type": "SOLID",
-            "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
-          }
-        ]
-      }
-    },
-    {
-      "id": 27,
+      "id": 42,
       "depth": 2,
-      "parentId": 23,
+      "parentId": 40,
       "name": "Previous",
       "order": 1,
-      "type": "frame",
-      "rect": [0, 0, 32, 32],
-      "autoLayout": {
-        "mode": "HORIZONTAL",
-        "spacing": 2,
-        "primaryAxisAlign": "CENTER",
-        "counterAxisAlign": "CENTER",
-        "primaryAxisSizing": "FIXED",
-        "counterAxisSizing": "FIXED"
-      },
-      "style": { "backgrounds": [] }
-    },
-    {
-      "id": 28,
-      "depth": 3,
-      "parentId": 27,
-      "name": "PrevBar",
-      "order": 0,
-      "type": "rectangle",
-      "rect": [0, 0, 4, 20],
-      "style": {
-        "radius": 2,
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
+      "type": "icon",
+      "rect": [0, 0, 36, 36],
+      "icon": {
+        "name": "lucide:skip-back",
+        "color": { "r": 1, "g": 1, "b": 1 }
       }
     },
     {
-      "id": 29,
-      "depth": 3,
-      "parentId": 27,
-      "name": "PrevTriangle",
-      "order": 1,
-      "type": "ellipse",
-      "rect": [0, 0, 16, 16],
-      "style": {
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
-      }
-    },
-    {
-      "id": 30,
+      "id": 43,
       "depth": 2,
-      "parentId": 23,
+      "parentId": 40,
       "name": "Play Button",
       "order": 2,
       "type": "frame",
-      "rect": [0, 0, 64, 64],
+      "rect": [0, 0, 68, 68],
       "autoLayout": {
         "mode": "HORIZONTAL",
         "primaryAxisAlign": "CENTER",
@@ -567,18 +503,18 @@
         "counterAxisSizing": "FIXED"
       },
       "style": {
-        "radius": 32,
+        "radius": 34,
         "backgrounds": [
           {
             "type": "GRADIENT_LINEAR",
             "gradientStops": [
               {
                 "position": 0,
-                "color": { "r": 0.55, "g": 0.35, "b": 0.95, "a": 1 }
+                "color": { "r": 0.55, "g": 0.3, "b": 0.95, "a": 1 }
               },
               {
                 "position": 1,
-                "color": { "r": 0.85, "g": 0.45, "b": 0.75, "a": 1 }
+                "color": { "r": 0.9, "g": 0.4, "b": 0.7, "a": 1 }
               }
             ]
           }
@@ -586,103 +522,127 @@
         "effects": [
           {
             "type": "DROP_SHADOW",
-            "color": { "r": 0.65, "g": 0.35, "b": 0.85, "a": 0.6 },
+            "color": { "r": 0.7, "g": 0.35, "b": 0.85, "a": 0.5 },
             "offset": { "x": 0, "y": 8 },
-            "radius": 24
+            "radius": 28
           }
         ]
       }
     },
     {
-      "id": 31,
+      "id": 44,
       "depth": 3,
-      "parentId": 30,
-      "name": "Play Triangle",
+      "parentId": 43,
+      "name": "Play Icon",
       "order": 0,
-      "type": "ellipse",
-      "rect": [0, 0, 20, 20],
-      "style": {
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
+      "type": "icon",
+      "rect": [0, 0, 28, 28],
+      "icon": { "name": "lucide:play", "color": { "r": 1, "g": 1, "b": 1 } }
+    },
+    {
+      "id": 45,
+      "depth": 2,
+      "parentId": 40,
+      "name": "Next",
+      "order": 3,
+      "type": "icon",
+      "rect": [0, 0, 36, 36],
+      "icon": {
+        "name": "lucide:skip-forward",
+        "color": { "r": 1, "g": 1, "b": 1 }
       }
     },
     {
-      "id": 32,
+      "id": 46,
       "depth": 2,
-      "parentId": 23,
-      "name": "Next",
-      "order": 3,
+      "parentId": 40,
+      "name": "Repeat",
+      "order": 4,
+      "type": "icon",
+      "rect": [0, 0, 24, 24],
+      "icon": {
+        "name": "lucide:repeat",
+        "color": { "r": 0.5, "g": 0.45, "b": 0.6 }
+      }
+    },
+    {
+      "id": 50,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Quick Actions",
+      "order": 5,
       "type": "frame",
-      "rect": [0, 0, 32, 32],
+      "rect": [0, 0, 390, 50],
       "autoLayout": {
         "mode": "HORIZONTAL",
-        "spacing": 2,
+        "spacing": 48,
+        "padding": { "top": 0, "right": 60, "bottom": 0, "left": 60 },
         "primaryAxisAlign": "CENTER",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "FIXED",
-        "counterAxisSizing": "FIXED"
+        "counterAxisSizing": "AUTO"
       },
+      "layoutChild": { "layoutAlign": "STRETCH" },
       "style": { "backgrounds": [] }
     },
     {
-      "id": 33,
-      "depth": 3,
-      "parentId": 32,
-      "name": "NextTriangle",
-      "order": 0,
-      "type": "ellipse",
-      "rect": [0, 0, 16, 16],
-      "style": {
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
-      }
-    },
-    {
-      "id": 34,
-      "depth": 3,
-      "parentId": 32,
-      "name": "NextBar",
-      "order": 1,
-      "type": "rectangle",
-      "rect": [0, 0, 4, 20],
-      "style": {
-        "radius": 2,
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }
-        ]
-      }
-    },
-    {
-      "id": 35,
+      "id": 51,
       "depth": 2,
-      "parentId": 23,
-      "name": "Repeat Icon",
-      "order": 4,
-      "type": "frame",
+      "parentId": 50,
+      "name": "Devices",
+      "order": 0,
+      "type": "icon",
       "rect": [0, 0, 24, 24],
-      "autoLayout": {
-        "mode": "HORIZONTAL",
-        "primaryAxisAlign": "CENTER",
-        "counterAxisAlign": "CENTER",
-        "primaryAxisSizing": "FIXED",
-        "counterAxisSizing": "FIXED"
-      },
-      "style": {
-        "radius": 6,
-        "stroke": {
-          "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 },
-          "weight": 2
-        }
+      "icon": {
+        "name": "lucide:airplay",
+        "color": { "r": 0.5, "g": 0.45, "b": 0.6 }
       }
     },
     {
-      "id": 36,
+      "id": 52,
+      "depth": 2,
+      "parentId": 50,
+      "name": "Share",
+      "order": 1,
+      "type": "icon",
+      "rect": [0, 0, 24, 24],
+      "icon": {
+        "name": "lucide:share-2",
+        "color": { "r": 0.5, "g": 0.45, "b": 0.6 }
+      }
+    },
+    {
+      "id": 53,
+      "depth": 2,
+      "parentId": 50,
+      "name": "Queue",
+      "order": 2,
+      "type": "icon",
+      "rect": [0, 0, 24, 24],
+      "icon": {
+        "name": "lucide:list-music",
+        "color": { "r": 0.5, "g": 0.45, "b": 0.6 }
+      }
+    },
+    {
+      "id": 54,
+      "depth": 2,
+      "parentId": 50,
+      "name": "Lyrics",
+      "order": 3,
+      "type": "icon",
+      "rect": [0, 0, 24, 24],
+      "icon": {
+        "name": "lucide:mic-2",
+        "color": { "r": 0.5, "g": 0.45, "b": 0.6 }
+      }
+    },
+    {
+      "id": 60,
       "depth": 1,
       "parentId": 1,
       "name": "Divider",
-      "order": 4,
+      "order": 6,
       "type": "rectangle",
       "rect": [0, 0, 390, 1],
       "layoutChild": { "layoutAlign": "STRETCH" },
@@ -690,23 +650,23 @@
         "backgrounds": [
           {
             "type": "SOLID",
-            "color": { "r": 0.2, "g": 0.18, "b": 0.28, "a": 1 }
+            "color": { "r": 0.15, "g": 0.12, "b": 0.22, "a": 1 }
           }
         ]
       }
     },
     {
-      "id": 37,
+      "id": 70,
       "depth": 1,
       "parentId": 1,
       "name": "Up Next Section",
-      "order": 5,
+      "order": 7,
       "type": "frame",
-      "rect": [0, 0, 390, 220],
+      "rect": [0, 0, 390, 180],
       "autoLayout": {
         "mode": "VERTICAL",
-        "spacing": 16,
-        "padding": { "top": 20, "right": 24, "bottom": 20, "left": 24 },
+        "spacing": 12,
+        "padding": { "top": 16, "right": 24, "bottom": 16, "left": 24 },
         "primaryAxisAlign": "MIN",
         "counterAxisAlign": "MIN",
         "primaryAxisSizing": "AUTO",
@@ -716,9 +676,9 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 38,
+      "id": 71,
       "depth": 2,
-      "parentId": 37,
+      "parentId": 70,
       "name": "Section Header",
       "order": 0,
       "type": "frame",
@@ -734,50 +694,48 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 39,
+      "id": 72,
       "depth": 3,
-      "parentId": 38,
+      "parentId": 71,
       "name": "Section Title",
       "order": 0,
       "type": "text",
-      "rect": [0, 0, 100, 20],
+      "rect": [0, 0, 100, 16],
       "text": {
-        "content": "up next",
-        "fontSize": 13,
+        "content": "UP NEXT",
+        "fontSize": 12,
         "fontWeight": "Bold",
-        "textCase": "UPPER",
-        "letterSpacing": 2,
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+        "letterSpacing": 1.5,
+        "color": { "r": 0.45, "g": 0.4, "b": 0.55, "a": 1 }
       }
     },
     {
-      "id": 40,
+      "id": 73,
       "depth": 3,
-      "parentId": 38,
+      "parentId": 71,
       "name": "See All",
       "order": 1,
       "type": "text",
-      "rect": [0, 0, 60, 18],
+      "rect": [0, 0, 60, 16],
       "text": {
         "content": "See All",
-        "fontSize": 14,
+        "fontSize": 13,
         "fontWeight": "SemiBold",
-        "textDecoration": "UNDERLINE",
-        "color": { "r": 0.55, "g": 0.35, "b": 0.95, "a": 1 }
+        "color": { "r": 0.6, "g": 0.35, "b": 0.95, "a": 1 }
       }
     },
     {
-      "id": 41,
+      "id": 80,
       "depth": 2,
-      "parentId": 37,
+      "parentId": 70,
       "name": "Track 1",
       "order": 1,
       "type": "frame",
-      "rect": [0, 0, 342, 72],
+      "rect": [0, 0, 342, 64],
       "autoLayout": {
         "mode": "HORIZONTAL",
-        "spacing": 16,
-        "padding": { "top": 0, "right": 16, "bottom": 0, "left": 0 },
+        "spacing": 14,
+        "padding": { "top": 10, "right": 14, "bottom": 10, "left": 10 },
         "primaryAxisAlign": "MIN",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "FIXED",
@@ -785,30 +743,25 @@
       },
       "layoutChild": { "layoutAlign": "STRETCH" },
       "style": {
-        "radius": 16,
+        "radius": 14,
         "backgrounds": [
           {
             "type": "SOLID",
-            "color": { "r": 0.1, "g": 0.08, "b": 0.15, "a": 1 }
+            "color": { "r": 0.08, "g": 0.06, "b": 0.12, "a": 1 }
           }
         ]
       }
     },
     {
-      "id": 42,
+      "id": 81,
       "depth": 3,
-      "parentId": 41,
+      "parentId": 80,
       "name": "Track Thumb 1",
       "order": 0,
       "type": "frame",
-      "rect": [0, 0, 72, 72],
+      "rect": [0, 0, 44, 44],
       "style": {
-        "radius": {
-          "topLeft": 16,
-          "topRight": 0,
-          "bottomRight": 0,
-          "bottomLeft": 16
-        },
+        "radius": 8,
         "backgrounds": [
           {
             "type": "IMAGE",
@@ -820,13 +773,13 @@
       }
     },
     {
-      "id": 43,
+      "id": 82,
       "depth": 3,
-      "parentId": 41,
+      "parentId": 80,
       "name": "Track Info 1",
       "order": 1,
       "type": "frame",
-      "rect": [0, 0, 200, 44],
+      "rect": [0, 0, 200, 40],
       "autoLayout": {
         "mode": "VERTICAL",
         "spacing": 4,
@@ -839,62 +792,60 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 44,
+      "id": 83,
       "depth": 4,
-      "parentId": 43,
+      "parentId": 82,
       "name": "Track Name 1",
       "order": 0,
       "type": "text",
-      "rect": [0, 0, 180, 20],
+      "rect": [0, 0, 180, 18],
       "text": {
         "content": "Neon City Nights",
-        "fontSize": 16,
+        "fontSize": 15,
         "fontWeight": "SemiBold",
         "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
       }
     },
     {
-      "id": 45,
+      "id": 84,
       "depth": 4,
-      "parentId": 43,
+      "parentId": 82,
       "name": "Track Artist 1",
       "order": 1,
       "type": "text",
-      "rect": [0, 0, 180, 18],
+      "rect": [0, 0, 180, 16],
       "text": {
         "content": "Synthwave Dreams",
-        "fontSize": 14,
+        "fontSize": 13,
         "fontWeight": "Regular",
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+        "color": { "r": 0.45, "g": 0.4, "b": 0.55, "a": 1 }
       }
     },
     {
-      "id": 46,
+      "id": 85,
       "depth": 3,
-      "parentId": 41,
-      "name": "Duration 1",
+      "parentId": 80,
+      "name": "Play Track",
       "order": 2,
-      "type": "text",
-      "rect": [0, 0, 40, 18],
-      "text": {
-        "content": "4:12",
-        "fontSize": 14,
-        "fontWeight": "Medium",
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      "type": "icon",
+      "rect": [0, 0, 20, 20],
+      "icon": {
+        "name": "lucide:play-circle",
+        "color": { "r": 0.6, "g": 0.35, "b": 0.95 }
       }
     },
     {
-      "id": 47,
+      "id": 90,
       "depth": 2,
-      "parentId": 37,
+      "parentId": 70,
       "name": "Track 2",
       "order": 2,
       "type": "frame",
-      "rect": [0, 0, 342, 72],
+      "rect": [0, 0, 342, 64],
       "autoLayout": {
         "mode": "HORIZONTAL",
-        "spacing": 16,
-        "padding": { "top": 0, "right": 16, "bottom": 0, "left": 0 },
+        "spacing": 14,
+        "padding": { "top": 10, "right": 14, "bottom": 10, "left": 10 },
         "primaryAxisAlign": "MIN",
         "counterAxisAlign": "CENTER",
         "primaryAxisSizing": "FIXED",
@@ -902,30 +853,25 @@
       },
       "layoutChild": { "layoutAlign": "STRETCH" },
       "style": {
-        "radius": 16,
+        "radius": 14,
         "backgrounds": [
           {
             "type": "SOLID",
-            "color": { "r": 0.1, "g": 0.08, "b": 0.15, "a": 1 }
+            "color": { "r": 0.08, "g": 0.06, "b": 0.12, "a": 1 }
           }
         ]
       }
     },
     {
-      "id": 48,
+      "id": 91,
       "depth": 3,
-      "parentId": 47,
+      "parentId": 90,
       "name": "Track Thumb 2",
       "order": 0,
       "type": "frame",
-      "rect": [0, 0, 72, 72],
+      "rect": [0, 0, 44, 44],
       "style": {
-        "radius": {
-          "topLeft": 16,
-          "topRight": 0,
-          "bottomRight": 0,
-          "bottomLeft": 16
-        },
+        "radius": 8,
         "backgrounds": [
           {
             "type": "IMAGE",
@@ -937,13 +883,13 @@
       }
     },
     {
-      "id": 49,
+      "id": 92,
       "depth": 3,
-      "parentId": 47,
+      "parentId": 90,
       "name": "Track Info 2",
       "order": 1,
       "type": "frame",
-      "rect": [0, 0, 200, 44],
+      "rect": [0, 0, 200, 40],
       "autoLayout": {
         "mode": "VERTICAL",
         "spacing": 4,
@@ -956,56 +902,54 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 50,
+      "id": 93,
       "depth": 4,
-      "parentId": 49,
+      "parentId": 92,
       "name": "Track Name 2",
       "order": 0,
       "type": "text",
-      "rect": [0, 0, 180, 20],
+      "rect": [0, 0, 180, 18],
       "text": {
         "content": "Electric Horizons",
-        "fontSize": 16,
+        "fontSize": 15,
         "fontWeight": "SemiBold",
         "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
       }
     },
     {
-      "id": 51,
+      "id": 94,
       "depth": 4,
-      "parentId": 49,
+      "parentId": 92,
       "name": "Track Artist 2",
       "order": 1,
       "type": "text",
-      "rect": [0, 0, 180, 18],
+      "rect": [0, 0, 180, 16],
       "text": {
         "content": "Retro Pulse",
-        "fontSize": 14,
+        "fontSize": 13,
         "fontWeight": "Regular",
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+        "color": { "r": 0.45, "g": 0.4, "b": 0.55, "a": 1 }
       }
     },
     {
-      "id": 52,
+      "id": 95,
       "depth": 3,
-      "parentId": 47,
-      "name": "Duration 2",
+      "parentId": 90,
+      "name": "Play Track 2",
       "order": 2,
-      "type": "text",
-      "rect": [0, 0, 40, 18],
-      "text": {
-        "content": "3:58",
-        "fontSize": 14,
-        "fontWeight": "Medium",
-        "color": { "r": 0.5, "g": 0.48, "b": 0.6, "a": 1 }
+      "type": "icon",
+      "rect": [0, 0, 20, 20],
+      "icon": {
+        "name": "lucide:play-circle",
+        "color": { "r": 0.6, "g": 0.35, "b": 0.95 }
       }
     },
     {
-      "id": 53,
+      "id": 100,
       "depth": 1,
       "parentId": 1,
       "name": "Home Indicator",
-      "order": 6,
+      "order": 8,
       "type": "frame",
       "rect": [0, 0, 390, 34],
       "autoLayout": {
@@ -1020,9 +964,9 @@
       "style": { "backgrounds": [] }
     },
     {
-      "id": 54,
+      "id": 101,
       "depth": 2,
-      "parentId": 53,
+      "parentId": 100,
       "name": "Indicator Bar",
       "order": 0,
       "type": "rectangle",
@@ -1030,7 +974,7 @@
       "style": {
         "radius": 3,
         "backgrounds": [
-          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 0.4 } }
+          { "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 0.35 } }
         ]
       }
     }

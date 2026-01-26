@@ -141,7 +141,16 @@ namespace Validators {
     }
 
     // Node type validation
-    const validTypes = ["frame", "rectangle", "text", "ellipse", "line"];
+    const validTypes = [
+      "frame",
+      "rectangle",
+      "text",
+      "ellipse",
+      "line",
+      "component",
+      "instance",
+      "icon",
+    ];
     if (!validTypes.includes(node.type)) {
       errors.push(`${prefix}.type must be one of: ${validTypes.join(", ")}`);
     }
@@ -153,12 +162,36 @@ namespace Validators {
       );
     }
 
+    // Component validation
+    if (node.type === "component" && !node.componentId) {
+      errors.push(`${prefix} component node requires 'componentId' property`);
+    }
+
+    // Instance validation
+    if (node.type === "instance" && !node.instanceOf) {
+      errors.push(`${prefix} instance node requires 'instanceOf' property`);
+    }
+
     // Text node validation
     if (
       node.type === "text" &&
       (!node.text || typeof node.text.content !== "string")
     ) {
       errors.push(`${prefix}.text.content is required for text nodes`);
+    }
+
+    // Icon node validation
+    if (node.type === "icon") {
+      if (!node.icon || !node.icon.name) {
+        errors.push(`${prefix}.icon.name is required for icon nodes`);
+      } else if (!node.icon.name.includes(":")) {
+        errors.push(
+          `${prefix}.icon.name must be in format 'prefix:name' (e.g., 'mdi:home')`,
+        );
+      }
+      if (node.icon?.color) {
+        errors.push(...validateColor(node.icon.color, `${prefix}.icon.color`));
+      }
     }
 
     // Style color validations

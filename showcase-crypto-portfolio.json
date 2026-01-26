@@ -1,0 +1,785 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "depth": 0,
+      "parentId": -1,
+      "name": "Crypto Portfolio",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 380, 520],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 16,
+        "padding": { "top": 24, "right": 24, "bottom": 24, "left": 24 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 28,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.07, "g": 0.07, "b": 0.1, "a": 1 }
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0, "g": 0, "b": 0, "a": 0.5 },
+            "offset": { "x": 0, "y": 20 },
+            "radius": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Header",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 332, 32],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 12,
+        "primaryAxisAlign": "SPACE_BETWEEN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 3,
+      "depth": 2,
+      "parentId": 2,
+      "name": "Title Section",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 150, 32],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 10,
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 4,
+      "depth": 3,
+      "parentId": 3,
+      "name": "Logo",
+      "order": 0,
+      "type": "icon",
+      "rect": [0, 0, 28, 28],
+      "icon": {
+        "name": "lucide:wallet",
+        "color": { "r": 0.4, "g": 0.8, "b": 1 }
+      }
+    },
+    {
+      "id": 5,
+      "depth": 3,
+      "parentId": 3,
+      "name": "Title",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 100, 24],
+      "text": {
+        "content": "Portfolio",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 6,
+      "depth": 2,
+      "parentId": 2,
+      "name": "Settings",
+      "order": 1,
+      "type": "icon",
+      "rect": [0, 0, 24, 24],
+      "icon": {
+        "name": "lucide:settings",
+        "color": { "r": 0.5, "g": 0.5, "b": 0.6 }
+      }
+    },
+    {
+      "id": 10,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Balance Card",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 332, 120],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 12,
+        "padding": { "top": 20, "right": 20, "bottom": 20, "left": 20 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "FIXED"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 20,
+        "backgrounds": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "gradientStops": [
+              {
+                "position": 0,
+                "color": { "r": 0.25, "g": 0.45, "b": 0.95, "a": 1 }
+              },
+              {
+                "position": 1,
+                "color": { "r": 0.55, "g": 0.35, "b": 0.9, "a": 1 }
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "DROP_SHADOW",
+            "color": { "r": 0.4, "g": 0.35, "b": 0.9, "a": 0.4 },
+            "offset": { "x": 0, "y": 12 },
+            "radius": 32
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "depth": 2,
+      "parentId": 10,
+      "name": "Balance Label",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 100, 16],
+      "text": {
+        "content": "Total Balance",
+        "fontSize": 13,
+        "fontWeight": 500,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 0.7 }
+      }
+    },
+    {
+      "id": 12,
+      "depth": 2,
+      "parentId": 10,
+      "name": "Balance Amount",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 200, 36],
+      "text": {
+        "content": "$24,856.40",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 13,
+      "depth": 2,
+      "parentId": 10,
+      "name": "Change Badge",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 80, 26],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 4,
+        "padding": { "top": 5, "right": 10, "bottom": 5, "left": 8 },
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": {
+        "radius": 13,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.2, "g": 0.85, "b": 0.55, "a": 0.2 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "depth": 3,
+      "parentId": 13,
+      "name": "Arrow",
+      "order": 0,
+      "type": "icon",
+      "rect": [0, 0, 14, 14],
+      "icon": {
+        "name": "lucide:trending-up",
+        "color": { "r": 0.2, "g": 0.9, "b": 0.55 }
+      }
+    },
+    {
+      "id": 15,
+      "depth": 3,
+      "parentId": 13,
+      "name": "Percent",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 50, 14],
+      "text": {
+        "content": "+12.4%",
+        "fontSize": 13,
+        "fontWeight": 600,
+        "color": { "r": 0.2, "g": 0.9, "b": 0.55, "a": 1 }
+      }
+    },
+    {
+      "id": 20,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Section Header",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 332, 24],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 0,
+        "primaryAxisAlign": "SPACE_BETWEEN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 21,
+      "depth": 2,
+      "parentId": 20,
+      "name": "Assets Label",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 60, 18],
+      "text": {
+        "content": "Assets",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 22,
+      "depth": 2,
+      "parentId": 20,
+      "name": "See All",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 50, 16],
+      "text": {
+        "content": "See All",
+        "fontSize": 13,
+        "fontWeight": 500,
+        "color": { "r": 0.4, "g": 0.75, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 30,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Bitcoin Row",
+      "order": 3,
+      "type": "frame",
+      "rect": [0, 0, 332, 64],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 12,
+        "padding": { "top": 12, "right": 16, "bottom": 12, "left": 12 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.1, "g": 0.1, "b": 0.14, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "depth": 2,
+      "parentId": 30,
+      "name": "BTC Icon Container",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 40, 40],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.95, "g": 0.6, "b": 0.2, "a": 0.15 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "depth": 3,
+      "parentId": 31,
+      "name": "BTC Icon",
+      "order": 0,
+      "type": "icon",
+      "rect": [0, 0, 22, 22],
+      "icon": {
+        "name": "mdi:bitcoin",
+        "color": { "r": 0.95, "g": 0.6, "b": 0.2 }
+      }
+    },
+    {
+      "id": 33,
+      "depth": 2,
+      "parentId": 30,
+      "name": "BTC Info",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 100, 36],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 34,
+      "depth": 3,
+      "parentId": 33,
+      "name": "BTC Name",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 80, 18],
+      "text": {
+        "content": "Bitcoin",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 35,
+      "depth": 3,
+      "parentId": 33,
+      "name": "BTC Symbol",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 40, 14],
+      "text": {
+        "content": "BTC",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": { "r": 0.5, "g": 0.5, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 36,
+      "depth": 2,
+      "parentId": 30,
+      "name": "BTC Value",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 90, 36],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MAX",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 37,
+      "depth": 3,
+      "parentId": 36,
+      "name": "BTC Amount",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 90, 18],
+      "text": {
+        "content": "$12,450.00",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 38,
+      "depth": 3,
+      "parentId": 36,
+      "name": "BTC Change",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 50, 14],
+      "text": {
+        "content": "+8.24%",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "color": { "r": 0.2, "g": 0.85, "b": 0.55, "a": 1 }
+      }
+    },
+    {
+      "id": 40,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Ethereum Row",
+      "order": 4,
+      "type": "frame",
+      "rect": [0, 0, 332, 64],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 12,
+        "padding": { "top": 12, "right": 16, "bottom": 12, "left": 12 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.1, "g": 0.1, "b": 0.14, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 41,
+      "depth": 2,
+      "parentId": 40,
+      "name": "ETH Icon Container",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 40, 40],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.45, "g": 0.5, "b": 0.95, "a": 0.15 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "depth": 3,
+      "parentId": 41,
+      "name": "ETH Icon",
+      "order": 0,
+      "type": "icon",
+      "rect": [0, 0, 22, 22],
+      "icon": {
+        "name": "mdi:ethereum",
+        "color": { "r": 0.55, "g": 0.6, "b": 0.95 }
+      }
+    },
+    {
+      "id": 43,
+      "depth": 2,
+      "parentId": 40,
+      "name": "ETH Info",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 100, 36],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 44,
+      "depth": 3,
+      "parentId": 43,
+      "name": "ETH Name",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 80, 18],
+      "text": {
+        "content": "Ethereum",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 45,
+      "depth": 3,
+      "parentId": 43,
+      "name": "ETH Symbol",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 40, 14],
+      "text": {
+        "content": "ETH",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": { "r": 0.5, "g": 0.5, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 46,
+      "depth": 2,
+      "parentId": 40,
+      "name": "ETH Value",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 90, 36],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MAX",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 47,
+      "depth": 3,
+      "parentId": 46,
+      "name": "ETH Amount",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 90, 18],
+      "text": {
+        "content": "$8,234.50",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 48,
+      "depth": 3,
+      "parentId": 46,
+      "name": "ETH Change",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 50, 14],
+      "text": {
+        "content": "+5.67%",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "color": { "r": 0.2, "g": 0.85, "b": 0.55, "a": 1 }
+      }
+    },
+    {
+      "id": 50,
+      "depth": 1,
+      "parentId": 1,
+      "name": "Solana Row",
+      "order": 5,
+      "type": "frame",
+      "rect": [0, 0, 332, 64],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "spacing": 12,
+        "padding": { "top": 12, "right": 16, "bottom": 12, "left": 12 },
+        "primaryAxisAlign": "MIN",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutAlign": "STRETCH" },
+      "style": {
+        "radius": 16,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.1, "g": 0.1, "b": 0.14, "a": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 51,
+      "depth": 2,
+      "parentId": 50,
+      "name": "SOL Icon Container",
+      "order": 0,
+      "type": "frame",
+      "rect": [0, 0, 40, 40],
+      "autoLayout": {
+        "mode": "HORIZONTAL",
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "CENTER",
+        "primaryAxisSizing": "FIXED",
+        "counterAxisSizing": "FIXED"
+      },
+      "style": {
+        "radius": 12,
+        "backgrounds": [
+          {
+            "type": "SOLID",
+            "color": { "r": 0.6, "g": 0.3, "b": 0.9, "a": 0.15 }
+          }
+        ]
+      }
+    },
+    {
+      "id": 52,
+      "depth": 3,
+      "parentId": 51,
+      "name": "SOL Icon",
+      "order": 0,
+      "type": "icon",
+      "rect": [0, 0, 22, 22],
+      "icon": {
+        "name": "tabler:currency-solana",
+        "color": { "r": 0.65, "g": 0.35, "b": 0.95 }
+      }
+    },
+    {
+      "id": 53,
+      "depth": 2,
+      "parentId": 50,
+      "name": "SOL Info",
+      "order": 1,
+      "type": "frame",
+      "rect": [0, 0, 100, 36],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MIN",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "layoutChild": { "layoutGrow": 1 },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 54,
+      "depth": 3,
+      "parentId": 53,
+      "name": "SOL Name",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 80, 18],
+      "text": {
+        "content": "Solana",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 55,
+      "depth": 3,
+      "parentId": 53,
+      "name": "SOL Symbol",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 40, 14],
+      "text": {
+        "content": "SOL",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "color": { "r": 0.5, "g": 0.5, "b": 0.6, "a": 1 }
+      }
+    },
+    {
+      "id": 56,
+      "depth": 2,
+      "parentId": 50,
+      "name": "SOL Value",
+      "order": 2,
+      "type": "frame",
+      "rect": [0, 0, 90, 36],
+      "autoLayout": {
+        "mode": "VERTICAL",
+        "spacing": 2,
+        "primaryAxisAlign": "CENTER",
+        "counterAxisAlign": "MAX",
+        "primaryAxisSizing": "AUTO",
+        "counterAxisSizing": "AUTO"
+      },
+      "style": { "backgrounds": [] }
+    },
+    {
+      "id": 57,
+      "depth": 3,
+      "parentId": 56,
+      "name": "SOL Amount",
+      "order": 0,
+      "type": "text",
+      "rect": [0, 0, 90, 18],
+      "text": {
+        "content": "$4,171.90",
+        "fontSize": 15,
+        "fontWeight": 600,
+        "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+      }
+    },
+    {
+      "id": 58,
+      "depth": 3,
+      "parentId": 56,
+      "name": "SOL Change",
+      "order": 1,
+      "type": "text",
+      "rect": [0, 0, 50, 14],
+      "text": {
+        "content": "-2.15%",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "color": { "r": 0.95, "g": 0.35, "b": 0.4, "a": 1 }
+      }
+    }
+  ]
+}

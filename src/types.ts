@@ -79,6 +79,12 @@ namespace Types {
     verticalAlign?: "TOP" | "CENTER" | "BOTTOM";
   }
 
+  // Icon configuration
+  export interface NodeIcon {
+    name: string; // Iconify format: "prefix:name" (e.g., "mdi:home", "lucide:star")
+    color?: NodeColor; // Icon fill color
+  }
+
   // Auto Layout configuration for frames
   export interface AutoLayout {
     mode: "NONE" | "HORIZONTAL" | "VERTICAL";
@@ -108,19 +114,44 @@ namespace Types {
     vertical?: "MIN" | "CENTER" | "MAX" | "STRETCH" | "SCALE";
   }
 
+  // Instance override support for component instances
+  export interface InstanceOverrides {
+    // Override text content by node name
+    texts?: Record<string, string>;
+    // Override fills by node name (future support)
+    fills?: Record<string, NodeBackground[]>;
+    // Override visibility by node name
+    visible?: Record<string, boolean>;
+  }
+
   export interface JSONNode {
     id: number;
     depth: number;
     parentId: number;
     name: string;
     order: number;
-    type: "frame" | "rectangle" | "text" | "ellipse" | "line";
+    type:
+      | "frame"
+      | "rectangle"
+      | "text"
+      | "ellipse"
+      | "line"
+      | "component"
+      | "instance"
+      | "icon";
     rect: number[];
     style?: NodeStyle;
     text?: NodeText;
     autoLayout?: AutoLayout; // For frames with Auto Layout
     layoutChild?: LayoutChild; // For children inside Auto Layout frames
     constraints?: Constraints; // For responsive positioning
+    // Component properties
+    componentId?: string; // Unique ID for component definition
+    // Instance properties
+    instanceOf?: string; // References componentId to instantiate
+    overrides?: InstanceOverrides; // Override properties for instances
+    // Icon properties
+    icon?: NodeIcon; // Icon configuration for icon nodes
   }
 
   export interface JSONInput {
