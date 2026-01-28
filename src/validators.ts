@@ -57,7 +57,7 @@ namespace Validators {
       );
     }
 
-    const validCounterAlign = ["MIN", "CENTER", "MAX", "BASELINE"];
+    const validCounterAlign = ["MIN", "CENTER", "MAX", "BASELINE", "STRETCH"];
     if (
       autoLayout.counterAxisAlign &&
       !validCounterAlign.includes(autoLayout.counterAxisAlign)

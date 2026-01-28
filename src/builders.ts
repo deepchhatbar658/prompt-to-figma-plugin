@@ -78,8 +78,23 @@ namespace Builders {
               );
             }
           } else {
+            // Parent has auto-layout - apply layout child settings
             if (jsonNode.layoutChild) {
               Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
+            }
+
+            // Check if parent wants STRETCH for all children
+            const parentJsonNode = input.nodes.find(
+              (n) => n.id === jsonNode.parentId,
+            );
+            if (parentJsonNode?.autoLayout?.counterAxisAlign === "STRETCH") {
+              // Apply STRETCH to child if not already set via layoutChild
+              if (
+                !jsonNode.layoutChild?.layoutAlign &&
+                "layoutAlign" in figmaNode
+              ) {
+                (figmaNode as any).layoutAlign = "STRETCH";
+              }
             }
           }
         } else {
@@ -117,8 +132,22 @@ namespace Builders {
               );
             }
           } else {
+            // Parent has auto-layout - apply layout child settings
             if (jsonNode.layoutChild) {
               Creators.applyLayoutChild(figmaNode, jsonNode.layoutChild);
+            }
+
+            // Check if parent wants STRETCH for all children
+            const parentJsonNode = input.nodes.find(
+              (n) => n.id === jsonNode.parentId,
+            );
+            if (parentJsonNode?.autoLayout?.counterAxisAlign === "STRETCH") {
+              if (
+                !jsonNode.layoutChild?.layoutAlign &&
+                "layoutAlign" in figmaNode
+              ) {
+                (figmaNode as any).layoutAlign = "STRETCH";
+              }
             }
           }
         } else {

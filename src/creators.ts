@@ -153,14 +153,19 @@ namespace Creators {
 
     // Counter axis alignment (cross axis)
     if (autoLayout.counterAxisAlign) {
-      const alignMap: Record<string, "MIN" | "CENTER" | "MAX" | "BASELINE"> = {
-        MIN: "MIN",
-        CENTER: "CENTER",
-        MAX: "MAX",
-        BASELINE: "BASELINE",
-      };
-      frame.counterAxisAlignItems =
-        alignMap[autoLayout.counterAxisAlign] || "MIN";
+      // Note: STRETCH is handled specially - it's applied to children, not the frame itself
+      if (autoLayout.counterAxisAlign !== "STRETCH") {
+        const alignMap: Record<string, "MIN" | "CENTER" | "MAX" | "BASELINE"> =
+          {
+            MIN: "MIN",
+            CENTER: "CENTER",
+            MAX: "MAX",
+            BASELINE: "BASELINE",
+          };
+        frame.counterAxisAlignItems =
+          alignMap[autoLayout.counterAxisAlign] || "MIN";
+      }
+      // STRETCH will be handled in builders.ts when adding children
     }
 
     // Sizing modes

@@ -3,11 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JSON to Design Converter</title>
-
-    <!-- ============================================ -->
-    <!-- STYLES (from styles.css) -->
-    <!-- ============================================ -->
+    <title>Prompt to Figma</title>
     <style>
       * {
         margin: 0;
@@ -16,17 +12,20 @@
       }
 
       :root {
-        --bg-primary: #1a1a2e;
-        --bg-secondary: #16213e;
-        --bg-tertiary: #0f3460;
-        --text-primary: #eaeaea;
-        --text-secondary: #a0a0a0;
-        --accent: #e94560;
-        --accent-hover: #ff6b6b;
-        --success: #4ecca3;
-        --error: #ff6b6b;
-        --border: #2a2a4a;
-        --input-bg: #0d1b2a;
+        --bg-primary: #0a0a0f;
+        --bg-secondary: #13131a;
+        --bg-tertiary: #1a1a24;
+        --bg-input: #0d0d14;
+        --text-primary: #f0f0f5;
+        --text-secondary: #8888a0;
+        --text-muted: #555566;
+        --accent: #6366f1;
+        --accent-hover: #818cf8;
+        --accent-glow: rgba(99, 102, 241, 0.3);
+        --success: #22c55e;
+        --error: #ef4444;
+        --border: #2a2a38;
+        --border-subtle: #1f1f2a;
       }
 
       body {
@@ -37,174 +36,155 @@
           "Segoe UI",
           Roboto,
           sans-serif;
-        background: linear-gradient(
-          135deg,
-          var(--bg-primary) 0%,
-          var(--bg-secondary) 100%
-        );
+        background: var(--bg-primary);
         color: var(--text-primary);
-        min-height: 100vh;
-        padding: 20px;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
       }
 
-      .container {
-        max-width: 100%;
+      /* Header */
+      .header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg-secondary);
+      }
+
+      .header-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .header-title h1 {
+        font-size: 15px;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .logo {
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+
+      .new-chat-btn {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .new-chat-btn:hover {
+        background: var(--bg-input);
+        color: var(--text-primary);
+        border-color: var(--accent);
+      }
+
+      /* Chat Container */
+      .chat-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
         display: flex;
         flex-direction: column;
         gap: 16px;
       }
 
-      header {
-        text-align: center;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--border);
-      }
-
-      h1 {
-        font-size: 18px;
-        font-weight: 600;
-        background: linear-gradient(135deg, var(--accent) 0%, #ff8a5b 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 4px;
-      }
-
-      .subtitle {
-        font-size: 12px;
-        color: var(--text-secondary);
-      }
-
-      .input-section {
+      /* Empty State */
+      .empty-state {
+        flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-      }
-
-      label {
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--text-secondary);
-        display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: center;
+        text-align: center;
+        gap: 16px;
+        padding: 40px 20px;
       }
 
-      label .icon {
-        font-size: 14px;
-      }
-
-      textarea {
-        width: 100%;
-        height: 340px;
-        background: var(--input-bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 12px;
-        font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
-        font-size: 12px;
-        color: var(--text-primary);
-        resize: vertical;
-        transition:
-          border-color 0.2s ease,
-          box-shadow 0.2s ease;
-      }
-
-      textarea:focus {
-        outline: none;
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.15);
-      }
-
-      textarea::placeholder {
-        color: var(--text-secondary);
-        opacity: 0.6;
-      }
-
-      .options {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .checkbox-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-      }
-
-      .checkbox-wrapper input[type="checkbox"] {
-        width: 16px;
-        height: 16px;
-        accent-color: var(--accent);
-        cursor: pointer;
-      }
-
-      .checkbox-wrapper span {
-        font-size: 12px;
-        color: var(--text-secondary);
-      }
-
-      .button-group {
-        display: flex;
-        gap: 10px;
-      }
-
-      button {
-        flex: 1;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
+      .empty-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        font-size: 28px;
+        box-shadow: 0 8px 32px var(--accent-glow);
       }
 
-      .btn-primary {
-        background: linear-gradient(135deg, var(--accent) 0%, #ff8a5b 100%);
-        color: white;
-        box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
-      }
-
-      .btn-primary:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
-      }
-
-      .btn-primary:active {
-        transform: translateY(0);
-      }
-
-      .btn-secondary {
-        background: var(--bg-tertiary);
+      .empty-title {
+        font-size: 18px;
+        font-weight: 600;
         color: var(--text-primary);
-        border: 1px solid var(--border);
       }
 
-      .btn-secondary:hover {
-        background: #1a4a7a;
-      }
-
-      .message-area {
-        min-height: 44px;
-        padding: 12px;
-        border-radius: 8px;
-        font-size: 12px;
+      .empty-subtitle {
+        font-size: 13px;
+        color: var(--text-secondary);
+        max-width: 280px;
         line-height: 1.5;
-        display: none;
-        animation: slideIn 0.3s ease;
       }
 
-      @keyframes slideIn {
+      /* Quick Prompts */
+      .quick-prompts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 8px;
+      }
+
+      .quick-prompt {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .quick-prompt:hover {
+        background: var(--bg-input);
+        color: var(--text-primary);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      /* Messages */
+      .message {
+        display: flex;
+        gap: 12px;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(-10px);
+          transform: translateY(8px);
         }
         to {
           opacity: 1;
@@ -212,250 +192,494 @@
         }
       }
 
-      .message-area.success {
-        display: block;
-        background: rgba(78, 204, 163, 0.15);
-        border: 1px solid var(--success);
-        color: var(--success);
-      }
-
-      .message-area.error {
-        display: block;
-        background: rgba(255, 107, 107, 0.15);
-        border: 1px solid var(--error);
-        color: var(--error);
-        white-space: pre-wrap;
-      }
-
-      .help-text {
-        font-size: 11px;
-        color: var(--text-secondary);
-        opacity: 0.7;
-        text-align: center;
-        padding-top: 8px;
-        border-top: 1px solid var(--border);
-      }
-
-      .loading {
-        display: none;
+      .message-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        color: var(--text-secondary);
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .message.user .message-avatar {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border);
+      }
+
+      .message.assistant .message-avatar {
+        background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+      }
+
+      .message-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .message-role {
         font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+        text-transform: capitalize;
       }
 
-      .loading.active {
+      .message-text {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-primary);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .message.error .message-text {
+        color: var(--error);
+      }
+
+      .message.assistant .message-text {
+        background: var(--bg-secondary);
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+      }
+
+      /* Loading Message */
+      .loading-dots {
         display: flex;
+        gap: 4px;
+        padding: 12px 16px;
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        width: fit-content;
       }
 
-      .spinner {
-        width: 16px;
-        height: 16px;
-        border: 2px solid var(--border);
-        border-top-color: var(--accent);
+      .loading-dots span {
+        width: 8px;
+        height: 8px;
+        background: var(--accent);
         border-radius: 50%;
-        animation: spin 0.8s linear infinite;
+        animation: bounce 1.4s infinite ease-in-out both;
       }
 
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
+      .loading-dots span:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .loading-dots span:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+      .loading-dots span:nth-child(3) {
+        animation-delay: 0s;
+      }
+
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.6);
+          opacity: 0.4;
         }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Status Message */
+      .status-text {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-text.success {
+        color: var(--success);
+      }
+      .status-text.error {
+        color: var(--error);
+      }
+
+      /* Input Area */
+      .input-area {
+        padding: 16px 20px;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-secondary);
+      }
+
+      .input-wrapper {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+      }
+
+      .input-field {
+        flex: 1;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 16px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: inherit;
+        resize: none;
+        min-height: 44px;
+        max-height: 120px;
+        line-height: 1.5;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .input-field:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+
+      .input-field::placeholder {
+        color: var(--text-muted);
+      }
+
+      .send-btn {
+        background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+        border: none;
+        color: white;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+
+      .send-btn:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 4px 20px var(--accent-glow);
+      }
+
+      .send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Footer */
+      .footer {
+        padding: 8px 20px;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      /* Scrollbar */
+      .chat-container::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .chat-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .chat-container::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+
+      .chat-container::-webkit-scrollbar-thumb:hover {
+        background: var(--text-muted);
       }
     </style>
   </head>
 
   <body>
-    <!-- ============================================ -->
-    <!-- HTML STRUCTURE -->
-    <!-- ============================================ -->
-    <div class="container">
-      <header>
-        <h1>✨ JSON to Design Converter</h1>
-        <p class="subtitle">Transform structured JSON into Figma elements</p>
-      </header>
-
-      <div class="input-section">
-        <label>
-          <span class="icon">📄</span>
-          JSON Input
-        </label>
-        <textarea
-          id="jsonInput"
-          placeholder='{
-  "nodes": [
-    {
-      "id": 1,
-      "depth": 0,
-      "parentId": -1,
-      "name": "Main Frame",
-      "order": 0,
-      "type": "frame",
-      "rect": [0, 0, 400, 300],
-      "style": {
-        "backgrounds": [
-          { "type": "SOLID", "color": { "r": 0.1, "g": 0.1, "b": 0.2, "a": 1 } }
-        ],
-        "radius": 12
-      }
-    }
-  ]
-}'
-        ></textarea>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <div class="logo">✨</div>
+        <h1>Prompt to Figma</h1>
       </div>
+      <button class="new-chat-btn" id="newChatBtn">
+        <span>+</span> New Chat
+      </button>
+    </header>
 
-      <div class="options">
-        <label class="checkbox-wrapper">
-          <input type="checkbox" id="clearSelection" />
-          <span>Clear current selection before generating</span>
-        </label>
+    <!-- Chat Container -->
+    <div class="chat-container" id="chatContainer">
+      <!-- Empty State (shown when no messages) -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">✨</div>
+        <h2 class="empty-title">Design with AI</h2>
+        <p class="empty-subtitle">
+          Describe the UI you want to create and I'll generate it directly in
+          Figma
+        </p>
+        <div class="quick-prompts">
+          <button
+            class="quick-prompt"
+            data-prompt="Create a login screen with email and password fields"
+          >
+            Login Screen
+          </button>
+          <button
+            class="quick-prompt"
+            data-prompt="Create a settings page with toggle switches"
+          >
+            Settings Page
+          </button>
+          <button
+            class="quick-prompt"
+            data-prompt="Create a user profile card with avatar and stats"
+          >
+            Profile Card
+          </button>
+          <button
+            class="quick-prompt"
+            data-prompt="Create a music player with album art and controls"
+          >
+            Music Player
+          </button>
+        </div>
       </div>
-
-      <div class="button-group">
-        <button class="btn-primary" id="generateBtn">
-          <span>🚀</span>
-          Generate Design
-        </button>
-        <button class="btn-secondary" id="cancelBtn">Cancel</button>
-      </div>
-
-      <div class="loading" id="loading">
-        <div class="spinner"></div>
-        <span>Creating design...</span>
-      </div>
-
-      <div class="message-area" id="messageArea"></div>
-
-      <p class="help-text">
-        Paste your JSON structure above and click "Generate Design" to create
-        Figma elements.
-      </p>
     </div>
 
-    <!-- ============================================ -->
-    <!-- JAVASCRIPT (from ui.js) -->
-    <!-- ============================================ -->
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea
+          class="input-field"
+          id="promptInput"
+          placeholder="Describe the UI you want to create..."
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" title="Generate Design">→</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      Powered by AI • Designs render directly to your canvas
+    </div>
+
     <script>
-      // UI Controller for JSON to Design Converter Plugin
+      // ============================================
+      // Prompt to Figma - UI Controller
+      // ============================================
 
       // DOM Elements
-      const jsonInput = document.getElementById("jsonInput");
-      const generateBtn = document.getElementById("generateBtn");
-      const cancelBtn = document.getElementById("cancelBtn");
-      const clearSelection = document.getElementById("clearSelection");
-      const messageArea = document.getElementById("messageArea");
-      const loading = document.getElementById("loading");
+      const chatContainer = document.getElementById("chatContainer");
+      const emptyState = document.getElementById("emptyState");
+      const promptInput = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const newChatBtn = document.getElementById("newChatBtn");
 
-      /**
-       * Display a message to the user
-       * @param {string} type - Message type: 'success' or 'error'
-       * @param {string} message - Message content to display
-       */
-      function showMessage(type, message) {
-        messageArea.className = "message-area " + type;
-        messageArea.textContent = message;
+      // State
+      let messages = [];
+      let isLoading = false;
+
+      // ============================================
+      // Message Rendering
+      // ============================================
+
+      function renderMessages() {
+        // Clear container except empty state
+        const existingMessages = chatContainer.querySelectorAll(".message");
+        existingMessages.forEach((m) => m.remove());
+
+        // Show/hide empty state
+        emptyState.style.display = messages.length === 0 ? "flex" : "none";
+
+        // Render messages
+        messages.forEach((msg) => {
+          const messageEl = createMessageElement(msg);
+          chatContainer.appendChild(messageEl);
+        });
+
+        // Scroll to bottom
+        chatContainer.scrollTop = chatContainer.scrollHeight;
       }
 
-      /**
-       * Clear the message area
-       */
-      function clearMessage() {
-        messageArea.className = "message-area";
-        messageArea.textContent = "";
+      function createMessageElement(msg) {
+        const div = document.createElement("div");
+        div.className = `message ${msg.role}`;
+
+        const avatar = msg.role === "user" ? "👤" : "✨";
+        const roleName = msg.role === "user" ? "You" : "AI Designer";
+
+        div.innerHTML = `
+          <div class="message-avatar">${avatar}</div>
+          <div class="message-content">
+            <div class="message-role">${roleName}</div>
+            <div class="message-text">${escapeHtml(msg.content)}</div>
+            ${msg.status ? `<div class="status-text ${msg.statusType || ""}">${msg.status}</div>` : ""}
+          </div>
+        `;
+
+        return div;
       }
 
-      /**
-       * Toggle loading state
-       * @param {boolean} isLoading - Whether to show loading state
-       */
-      function setLoading(isLoading) {
-        loading.classList.toggle("active", isLoading);
-        generateBtn.disabled = isLoading;
+      function showLoading() {
+        // Remove any existing loading
+        const existingLoading = chatContainer.querySelector(".message.loading");
+        if (existingLoading) existingLoading.remove();
+
+        const div = document.createElement("div");
+        div.className = "message assistant loading";
+        div.innerHTML = `
+          <div class="message-avatar">✨</div>
+          <div class="message-content">
+            <div class="message-role">AI Designer</div>
+            <div class="loading-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="status-text">Generating your design...</div>
+          </div>
+        `;
+
+        chatContainer.appendChild(div);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
       }
 
-      /**
-       * Send message to plugin backend
-       * @param {object} message - Message object to send
-       */
+      function hideLoading() {
+        const loading = chatContainer.querySelector(".message.loading");
+        if (loading) loading.remove();
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // ============================================
+      // Message Handling
+      // ============================================
+
+      async function sendMessage(content) {
+        if (!content.trim() || isLoading) return;
+
+        // Add user message
+        const userMessage = {
+          role: "user",
+          content: content.trim(),
+        };
+        messages.push(userMessage);
+        renderMessages();
+
+        // Clear input
+        promptInput.value = "";
+        autoResizeInput();
+
+        // Show loading
+        isLoading = true;
+        sendBtn.disabled = true;
+        showLoading();
+
+        // Send to plugin backend
+        sendToPlugin({
+          type: "generate-from-prompt",
+          prompt: content.trim(),
+          conversationHistory: messages.slice(-6), // Last 3 pairs
+        });
+      }
+
+      function handlePluginResponse(msg) {
+        hideLoading();
+        isLoading = false;
+        sendBtn.disabled = false;
+
+        if (msg.type === "generation-success") {
+          messages.push({
+            role: "assistant",
+            content: `Created "${msg.designName}" with ${msg.nodeCount} elements`,
+            status: "✓ Design rendered to canvas",
+            statusType: "success",
+          });
+        } else if (msg.type === "generation-error") {
+          messages.push({
+            role: "assistant",
+            content: msg.message || "Failed to generate design",
+            status: "Try rephrasing your request",
+            statusType: "error",
+          });
+        } else if (msg.type === "ai-response") {
+          // For streaming/partial responses
+          messages.push({
+            role: "assistant",
+            content: msg.content,
+          });
+        }
+
+        renderMessages();
+      }
+
+      // ============================================
+      // Plugin Communication
+      // ============================================
+
       function sendToPlugin(message) {
-        parent.postMessage(
-          {
-            pluginMessage: message,
-          },
-          "*",
-        );
+        parent.postMessage({ pluginMessage: message }, "*");
       }
 
-      // Event Listeners
-
-      /**
-       * Handle Generate button click
-       */
-      generateBtn.addEventListener("click", () => {
-        const json = jsonInput.value.trim();
-
-        if (!json) {
-          showMessage("error", "Please enter JSON data");
-          return;
-        }
-
-        // Basic JSON syntax check
-        try {
-          JSON.parse(json);
-        } catch (e) {
-          showMessage("error", "Invalid JSON syntax: " + e.message);
-          return;
-        }
-
-        clearMessage();
-        setLoading(true);
-
-        sendToPlugin({
-          type: "generate",
-          json: json,
-          clearSelection: clearSelection.checked,
-        });
-      });
-
-      /**
-       * Handle Cancel button click
-       */
-      cancelBtn.addEventListener("click", () => {
-        sendToPlugin({
-          type: "cancel",
-        });
-      });
-
-      /**
-       * Handle messages from plugin backend
-       */
       window.onmessage = (event) => {
         const msg = event.data.pluginMessage;
-        setLoading(false);
-
-        if (msg.type === "success") {
-          showMessage("success", msg.message);
-        } else if (msg.type === "error") {
-          showMessage("error", msg.message);
+        if (msg) {
+          handlePluginResponse(msg);
         }
       };
 
-      /**
-       * Allow Tab key in textarea for better JSON editing
-       */
-      jsonInput.addEventListener("keydown", (e) => {
-        if (e.key === "Tab") {
+      // ============================================
+      // Event Listeners
+      // ============================================
+
+      // Send button
+      sendBtn.addEventListener("click", () => {
+        sendMessage(promptInput.value);
+      });
+
+      // Enter to send (Shift+Enter for newline)
+      promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
-          const start = jsonInput.selectionStart;
-          const end = jsonInput.selectionEnd;
-          jsonInput.value =
-            jsonInput.value.substring(0, start) +
-            "  " +
-            jsonInput.value.substring(end);
-          jsonInput.selectionStart = jsonInput.selectionEnd = start + 2;
+          sendMessage(promptInput.value);
         }
       });
+
+      // Auto-resize textarea
+      function autoResizeInput() {
+        promptInput.style.height = "auto";
+        promptInput.style.height =
+          Math.min(promptInput.scrollHeight, 120) + "px";
+      }
+
+      promptInput.addEventListener("input", autoResizeInput);
+
+      // Quick prompts
+      document.querySelectorAll(".quick-prompt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const prompt = btn.dataset.prompt;
+          sendMessage(prompt);
+        });
+      });
+
+      // New chat
+      newChatBtn.addEventListener("click", () => {
+        messages = [];
+        renderMessages();
+        sendToPlugin({ type: "clear-context" });
+      });
+
+      // Initial render
+      renderMessages();
     </script>
   </body>
 </html>

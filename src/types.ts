@@ -96,7 +96,7 @@ namespace Types {
       left?: number;
     };
     primaryAxisAlign?: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
-    counterAxisAlign?: "MIN" | "CENTER" | "MAX" | "BASELINE";
+    counterAxisAlign?: "MIN" | "CENTER" | "MAX" | "BASELINE" | "STRETCH";
     primaryAxisSizing?: "FIXED" | "AUTO"; // AUTO = HUG content
     counterAxisSizing?: "FIXED" | "AUTO";
     wrap?: boolean; // Enable wrap mode

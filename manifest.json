@@ -1,6 +1,6 @@
 {
-  "name": "JSON to Design Converter",
-  "id": "json-to-design-converter",
+  "name": "Prompt to Figma",
+  "id": "prompt-to-figma",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
@@ -8,6 +8,6 @@
   "editorType": ["figma"],
   "networkAccess": {
     "allowedDomains": ["*"],
-    "reasoning": "Load images from any URL specified in JSON input to create image fills in designs"
+    "reasoning": "Connect to AI API for design generation and load images from URLs for image fills"
   }
 }
