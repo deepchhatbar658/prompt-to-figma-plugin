@@ -406,6 +406,9 @@
         <div class="logo">✨</div>
         <h1>Prompt to Figma</h1>
       </div>
+      <button class="new-chat-btn" id="settingsBtn" title="Set API Key" style="font-size: 16px; padding: 6px 10px;">
+        ⚙
+      </button>
       <button class="new-chat-btn" id="newChatBtn">
         <span>+</span> New Chat
       </button>
@@ -476,9 +479,31 @@
       // Configuration
       const OPENROUTER_API_URL =
         "https://openrouter.ai/api/v1/chat/completions";
-      const API_KEY =
-        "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";
       const MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
+
+      // API Key management - stored in localStorage, never in source code
+      function getApiKey() {
+        return localStorage.getItem("openrouter_api_key") || "";
+      }
+
+      function setApiKey(key) {
+        localStorage.setItem("openrouter_api_key", key);
+      }
+
+      function promptForApiKey() {
+        const key = prompt("Enter your OpenRouter API Key:");
+        if (key && key.trim()) {
+          setApiKey(key.trim());
+          return key.trim();
+        }
+        return null;
+      }
+
+      // Get key or prompt for it
+      let API_KEY = getApiKey();
+      if (!API_KEY) {
+        API_KEY = promptForApiKey() || "";
+      }
 
       // System prompt for AI - full documentation for best results
       const SYSTEM_PROMPT = `# Prompt-to-Figma System Prompt
@@ -1406,6 +1431,18 @@ Now, given the user's design request, generate the complete JSON.`;
         conversationHistory = [];
         renderMessages();
         sendToPlugin({ type: "clear-context" });
+      });
+
+      // Settings button - update API key
+      document.getElementById("settingsBtn").addEventListener("click", function () {
+        const currentKey = getApiKey();
+        const maskedKey = currentKey ? "••••" + currentKey.slice(-8) : "Not set";
+        const newKey = prompt("Current key: " + maskedKey + "\n\nEnter your OpenRouter API Key:", currentKey);
+        if (newKey !== null && newKey.trim()) {
+          setApiKey(newKey.trim());
+          API_KEY = newKey.trim();
+          alert("API key updated successfully!");
+        }
       });
 
       renderMessages();
