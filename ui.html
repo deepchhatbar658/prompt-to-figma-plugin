@@ -396,6 +396,105 @@
       .chat-container::-webkit-scrollbar-thumb:hover {
         background: var(--text-muted);
       }
+
+      /* Modal Overlay */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .modal-overlay.active {
+        display: flex;
+      }
+
+      .modal {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        width: 100%;
+        max-width: 340px;
+        animation: fadeIn 0.2s ease;
+      }
+
+      .modal h3 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+      }
+
+      .modal p {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+        line-height: 1.4;
+      }
+
+      .modal-input {
+        width: 100%;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: monospace;
+        margin-bottom: 16px;
+        transition: border-color 0.2s;
+      }
+
+      .modal-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .modal-btn {
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+      }
+
+      .modal-btn.cancel {
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+
+      .modal-btn.cancel:hover {
+        color: var(--text-primary);
+        border-color: var(--text-muted);
+      }
+
+      .modal-btn.confirm {
+        background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+        color: white;
+      }
+
+      .modal-btn.confirm:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 16px var(--accent-glow);
+      }
     </style>
   </head>
 
@@ -471,39 +570,184 @@
       Powered by AI • Designs render directly to your canvas
     </div>
 
+    <!-- API Key Modal -->
+    <div class="modal-overlay" id="apiKeyModal">
+      <div class="modal">
+        <h3>OpenCode Go API Key</h3>
+        <p>Enter your API key to generate designs. Get yours at opencode.ai</p>
+        <input type="text" class="modal-input" id="apiKeyInput" placeholder="sk-..." autocomplete="off" />
+        <div class="modal-actions">
+          <button class="modal-btn cancel" id="apiKeyCancel">Cancel</button>
+          <button class="modal-btn confirm" id="apiKeySave">Save</button>
+        </div>
+      </div>
+    </div>
+
     <script>
+      console.log("[PromptToFigma] Script loaded successfully");
       // ============================================
       // Prompt to Figma - UI Controller with AI
       // ============================================
 
       // Configuration
-      const OPENROUTER_API_URL =
-        "https://openrouter.ai/api/v1/chat/completions";
-      const MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
+      // Default model. The Go catalog only accepts these ids for the
+      // chat-completions endpoint (the old "deepseek-chat" alias does not
+      // exist on Go and causes a 400 — which masquerades as an auth error
+      // in the UI). "deepseek-v4-flash" is the cheapest and most resilient
+      // for structured JSON output.
+      // NOTE: the actual HTTP call to opencode.ai is made by the main
+      // thread (CORS bypass). The UI only assembles the request.
+      const DEFAULT_MODEL = "deepseek-v4-flash";
+      const MODELS = [
+        { id: "deepseek-v4-flash", label: "DeepSeek V4 Flash (fast, cheap)" },
+        { id: "deepseek-v4-pro", label: "DeepSeek V4 Pro (higher quality)" },
+        { id: "kimi-k2.6", label: "Kimi K2.6" },
+        { id: "glm-5.1", label: "GLM-5.1" },
+      ];
+      let MODEL = DEFAULT_MODEL;
 
-      // API Key management - stored in localStorage, never in source code
+      // ============================================
+      // Persistent storage (figma.clientStorage bridge)
+      // ============================================
+      // window.localStorage is NOT reliable inside the Figma plugin iframe
+      // (sandboxed, ephemeral). The Figma docs explicitly recommend using
+      // figma.clientStorage via the main thread. We bridge to it here with
+      // request/response correlation so every read is awaited.
+
+      // Pending storage requests, keyed by requestId
+      const storagePending = {};
+
+      function storageRequest(type, key, value) {
+        return new Promise(function (resolve, reject) {
+          var requestId =
+            "r" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+          storagePending[requestId] = { resolve: resolve, reject: reject };
+          sendToPlugin({ type: type, requestId: requestId, key: key, value: value });
+          // Safety timeout — if the main thread never responds, fail loudly
+          // so the UI can show a useful error rather than hang forever.
+          setTimeout(function () {
+            if (storagePending[requestId]) {
+              delete storagePending[requestId];
+              reject(
+                new Error(
+                  "Storage request timed out. Is the plugin main thread responding?",
+                ),
+              );
+            }
+          }, 5000);
+        });
+      }
+
       function getApiKey() {
-        return localStorage.getItem("openrouter_api_key") || "";
+        return storageRequest("get-api-key", "opencode_go_api_key").then(
+          function (v) {
+            return v || "";
+          },
+        );
       }
 
       function setApiKey(key) {
-        localStorage.setItem("openrouter_api_key", key);
+        return storageRequest("set-api-key", "opencode_go_api_key", key).then(
+          function () {
+            return true;
+          },
+        );
       }
 
-      function promptForApiKey() {
-        const key = prompt("Enter your OpenRouter API Key:");
-        if (key && key.trim()) {
-          setApiKey(key.trim());
-          return key.trim();
+      function deleteApiKey() {
+        return storageRequest("delete-api-key", "opencode_go_api_key");
+      }
+
+      function getModelPref() {
+        return storageRequest("get-model", "opencode_go_model").then(function (
+          v,
+        ) {
+          return v || "";
+        });
+      }
+
+      function setModelPref(id) {
+        return storageRequest("set-model", "opencode_go_model", id);
+      }
+
+      // Custom modal for API key (prompt() doesn't work in Figma iframe)
+      function showApiKeyModal(currentValue, onSave) {
+        var modal = document.getElementById("apiKeyModal");
+        var input = document.getElementById("apiKeyInput");
+        var saveBtn = document.getElementById("apiKeySave");
+        var cancelBtn = document.getElementById("apiKeyCancel");
+
+        input.value = currentValue || "";
+        modal.classList.add("active");
+        input.focus();
+
+        function cleanup() {
+          modal.classList.remove("active");
+          saveBtn.removeEventListener("click", handleSave);
+          cancelBtn.removeEventListener("click", handleCancel);
+          input.removeEventListener("keydown", handleEnter);
+          input.value = "";
         }
-        return null;
+
+        function handleSave() {
+          var key = input.value.trim();
+          cleanup();
+          if (key) onSave(key);
+        }
+
+        function handleCancel() {
+          cleanup();
+        }
+
+        function handleEnter(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleSave();
+          }
+          if (e.key === "Escape") {
+            handleCancel();
+          }
+        }
+
+        saveBtn.addEventListener("click", handleSave);
+        cancelBtn.addEventListener("click", handleCancel);
+        input.addEventListener("keydown", handleEnter);
       }
 
-      // Get key or prompt for it
-      let API_KEY = getApiKey();
-      if (!API_KEY) {
-        API_KEY = promptForApiKey() || "";
-      }
+      // ============================================
+      // Async init: load the API key + model from persistent storage
+      // (figma.clientStorage, bridged via the main thread).
+      // ============================================
+      var API_KEY = "";
+      var initReady = (function () {
+        var resolveInit, rejectInit;
+        var promise = new Promise(function (res, rej) {
+          resolveInit = res;
+          rejectInit = rej;
+        });
+        return { promise: promise, resolve: resolveInit, reject: rejectInit };
+      })();
+
+      (async function init() {
+        try {
+          API_KEY = await getApiKey();
+          var storedModel = await getModelPref();
+          if (storedModel && MODELS.some(function (m) { return m.id === storedModel; })) {
+            MODEL = storedModel;
+          }
+          console.log(
+            "[PromptToFigma] Init: API key " +
+              (API_KEY ? "loaded (" + API_KEY.length + " chars)" : "EMPTY — modal will show on send") +
+              ", model=" + MODEL,
+          );
+          initReady.resolve({ apiKey: API_KEY, model: MODEL });
+        } catch (e) {
+          console.error("[PromptToFigma] Init failed:", e);
+          // Don't block the UI on a storage failure — let the user still
+          // attempt to set a key, but make the error visible.
+          initReady.resolve({ apiKey: "", model: MODEL, error: String(e) });
+        }
+      })();
 
       // System prompt for AI - full documentation for best results
       const SYSTEM_PROMPT = `# Prompt-to-Figma System Prompt
@@ -1186,17 +1430,17 @@ Now, given the user's design request, generate the complete JSON.`;
         return result;
       }
 
+      // Call OpenCode Go via the main thread (avoids CORS — the UI iframe
+      // can't fetch opencode.ai directly because the browser preflight fails).
       async function callAI(userPrompt, isRetry) {
-        // Build messages for API
-        var apiMessages = [{ role: "system", content: SYSTEM_PROMPT }];
-
-        // Add conversation history (last 4 messages for context)
+        // Build messages for the API. The main thread will prepend the
+        // system prompt we pass in (no need to repeat it in the messages).
         var historyToSend = conversationHistory.slice(-4);
-        historyToSend.forEach(function (msg) {
-          apiMessages.push({
+        var apiMessages = historyToSend.map(function (msg) {
+          return {
             role: msg.role === "assistant" ? "assistant" : "user",
             content: msg.content,
-          });
+          };
         });
 
         // Modify prompt for retry to request simpler design
@@ -1210,45 +1454,46 @@ Now, given the user's design request, generate the complete JSON.`;
         // Add current user message
         apiMessages.push({ role: "user", content: finalPrompt });
 
-        var response = await fetch(OPENROUTER_API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + API_KEY,
-            "HTTP-Referer": "https://prompt-to-figma.plugin",
-            "X-Title": "Prompt to Figma",
-          },
-          body: JSON.stringify({
-            model: MODEL,
-            messages: apiMessages,
-          }),
+        // Send to main thread and wait for the response
+        var result = await callOpencodeBridge({
+          apiKey: API_KEY,
+          model: MODEL,
+          systemPrompt: SYSTEM_PROMPT,
+          messages: apiMessages,
         });
 
-        if (!response.ok) {
-          var errorData = {};
-          try {
-            errorData = await response.json();
-          } catch (e) {}
-          throw new Error(
-            errorData.error
-              ? errorData.error.message
-              : "API Error: " + response.status,
-          );
-        }
+        return { content: result.content, truncated: result.truncated };
+      }
 
-        var data = await response.json();
-        var content =
-          data.choices && data.choices[0] && data.choices[0].message
-            ? data.choices[0].message.content
-            : "";
+      // Bridge to the main thread: post a call-opencode request and resolve
+      // when the matching call-opencode-result comes back.
+      const callOpencodePending = {};
 
-        // Check if response was truncated
-        var wasTruncated =
-          data.choices &&
-          data.choices[0] &&
-          data.choices[0].finish_reason === "length";
-
-        return { content: content, truncated: wasTruncated };
+      function callOpencodeBridge(args) {
+        return new Promise(function (resolve, reject) {
+          var requestId =
+            "ai" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+          callOpencodePending[requestId] = { resolve: resolve, reject: reject };
+          sendToPlugin({
+            type: "call-opencode",
+            requestId: requestId,
+            apiKey: args.apiKey,
+            model: args.model,
+            systemPrompt: args.systemPrompt,
+            messages: args.messages,
+          });
+          // Safety timeout — OpenCode calls can take a while for big designs.
+          setTimeout(function () {
+            if (callOpencodePending[requestId]) {
+              delete callOpencodePending[requestId];
+              reject(
+                new Error(
+                  "OpenCode call timed out after 90s. The model may be slow or unreachable.",
+                ),
+              );
+            }
+          }, 90000);
+        });
       }
 
       // ============================================
@@ -1257,6 +1502,42 @@ Now, given the user's design request, generate the complete JSON.`;
 
       async function sendMessage(content, isRetry) {
         if (!content.trim() || isLoading) return;
+
+        // Wait for the storage bridge init to finish so we know whether a
+        // key is already saved (the modal should only pop up when truly empty).
+        try {
+          await initReady.promise;
+        } catch (_) {
+          /* initReady never rejects; fall through */
+        }
+
+        // Check for API key and show modal if missing
+        if (!API_KEY) {
+          showApiKeyModal("", function (key) {
+            // Save the key through the bridge (await it) BEFORE re-trying,
+            // otherwise the retry can fire before the value is persisted.
+            setApiKey(key)
+              .then(function () {
+                API_KEY = key;
+                console.log("[PromptToFigma] API key saved via modal (" + key.length + " chars)");
+                // Now proceed to send after key is saved
+                sendMessage(content, isRetry);
+              })
+              .catch(function (e) {
+                hideLoading();
+                isLoading = false;
+                sendBtn.disabled = false;
+                messages.push({
+                  role: "assistant",
+                  content: "Failed to save API key: " + (e && e.message ? e.message : e),
+                  status: "Storage error",
+                  statusType: "error",
+                });
+                renderMessages();
+              });
+          });
+          return;
+        }
 
         // Only add message to UI on first attempt
         if (!isRetry) {
@@ -1388,11 +1669,76 @@ Now, given the user's design request, generate the complete JSON.`;
         parent.postMessage({ pluginMessage: message }, "*");
       }
 
+      // Route plugin responses to the right handler.
       window.onmessage = function (event) {
-        var msg = event.data.pluginMessage;
-        if (msg) {
-          handlePluginResponse(msg);
+        var msg = event.data && event.data.pluginMessage;
+        if (!msg) return;
+
+        // List models result (live catalog refresh)
+        if (msg.type === "list-models-result") {
+          var lmPending = listModelsPending[msg.requestId];
+          if (lmPending) {
+            delete listModelsPending[msg.requestId];
+            if (msg.ok) {
+              lmPending.resolve(msg.ids || []);
+            } else {
+              lmPending.reject(new Error(msg.error || "list-models failed"));
+            }
+          }
+          return;
         }
+
+        // OpenCode Go call result
+        if (msg.type === "call-opencode-result") {
+          var aiPending = callOpencodePending[msg.requestId];
+          if (aiPending) {
+            delete callOpencodePending[msg.requestId];
+            if (msg.ok) {
+              aiPending.resolve({ content: msg.content, truncated: !!msg.truncated });
+            } else {
+              var errMsg = msg.error || "OpenCode call failed";
+              // Add friendly hints based on common error patterns so the
+              // user can act on the error without a console dive.
+              if (errMsg.indexOf("401") !== -1 || errMsg.indexOf("AuthError") !== -1) {
+                errMsg += " (Your API key looks invalid or expired. Re-save it via the ⚙ button.)";
+              } else if (errMsg.indexOf("404") !== -1) {
+                errMsg += " (Endpoint not found. Check that your plugin is up to date.)";
+              } else if (errMsg.indexOf("429") !== -1) {
+                errMsg += " (Rate limited by OpenCode Go. Wait a few minutes or switch model.)";
+              }
+              aiPending.reject(new Error(errMsg));
+            }
+          }
+          return;
+        }
+
+        // Storage bridge responses carry a requestId — match and resolve.
+        if (
+          msg.type === "get-api-key-result" ||
+          msg.type === "set-api-key-result" ||
+          msg.type === "delete-api-key-result" ||
+          msg.type === "get-model-result" ||
+          msg.type === "set-model-result"
+        ) {
+          var pending = storagePending[msg.requestId];
+          if (pending) {
+            delete storagePending[msg.requestId];
+            if (msg.type === "set-api-key-result" || msg.type === "set-model-result") {
+              if (msg.ok) pending.resolve(msg.value !== undefined ? msg.value : true);
+              else pending.reject(new Error(msg.error || "Storage write failed"));
+            } else if (msg.type === "get-api-key-result") {
+              pending.resolve(msg.value);
+            } else if (msg.type === "get-model-result") {
+              pending.resolve(msg.value);
+            } else {
+              pending.resolve(true);
+            }
+          }
+          return;
+        }
+
+        // Everything else is a render / lifecycle response.
+        handlePluginResponse(msg);
       };
 
       // ============================================
@@ -1433,19 +1779,211 @@ Now, given the user's design request, generate the complete JSON.`;
         sendToPlugin({ type: "clear-context" });
       });
 
-      // Settings button - update API key
+      // Settings button - update API key (and optionally model) using modal.
+      // Fetches the currently saved key from persistent storage first so the
+      // modal pre-fills with the real value.
       document.getElementById("settingsBtn").addEventListener("click", function () {
-        const currentKey = getApiKey();
-        const maskedKey = currentKey ? "••••" + currentKey.slice(-8) : "Not set";
-        const newKey = prompt("Current key: " + maskedKey + "\n\nEnter your OpenRouter API Key:", currentKey);
-        if (newKey !== null && newKey.trim()) {
-          setApiKey(newKey.trim());
-          API_KEY = newKey.trim();
-          alert("API key updated successfully!");
-        }
+        getApiKey()
+          .then(function (currentKey) {
+            showApiKeyModal(currentKey, function (key) {
+              setApiKey(key)
+                .then(function () {
+                  API_KEY = key;
+                  console.log(
+                    "[PromptToFigma] API key updated via settings (" +
+                      key.length +
+                      " chars), persisting...",
+                  );
+                  // Verify the save actually took effect by reading it back.
+                  return getApiKey();
+                })
+                .then(function (persisted) {
+                  if (persisted !== key) {
+                    throw new Error(
+                      "Key was not persisted — read-back returned a different value.",
+                    );
+                  }
+                  console.log("[PromptToFigma] API key verified after save ✓");
+                  messages.push({
+                    role: "assistant",
+                    content: "API key updated and verified.",
+                    status:
+                      "Model: " +
+                      MODEL +
+                      " • Key saved (" +
+                      key.length +
+                      " chars)",
+                    statusType: "success",
+                  });
+                  renderMessages();
+                })
+                .catch(function (e) {
+                  console.error(
+                    "[PromptToFigma] API key save failed:",
+                    e,
+                  );
+                  messages.push({
+                    role: "assistant",
+                    content:
+                      "Failed to save API key: " +
+                      (e && e.message ? e.message : e),
+                    status: "Storage error",
+                    statusType: "error",
+                  });
+                  renderMessages();
+                });
+            });
+          })
+          .catch(function (e) {
+            console.error(
+              "[PromptToFigma] Could not load existing key for settings:",
+              e,
+            );
+            messages.push({
+              role: "assistant",
+              content:
+                "Could not load saved key: " + (e && e.message ? e.message : e),
+              status: "Storage error",
+              statusType: "error",
+            });
+            renderMessages();
+          });
       });
 
+      // Bridge to the main thread: ask it to fetch the live model catalog
+      // from https://opencode.ai/zen/go/v1/models (no auth required).
+      // Returns a list of model id strings, or throws on failure.
+      const listModelsPending = {};
+      function listModelsBridge() {
+        return new Promise(function (resolve, reject) {
+          var requestId =
+            "lm" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+          listModelsPending[requestId] = { resolve: resolve, reject: reject };
+          sendToPlugin({ type: "list-models", requestId: requestId });
+          setTimeout(function () {
+            if (listModelsPending[requestId]) {
+              delete listModelsPending[requestId];
+              reject(new Error("list-models timed out after 10s"));
+            }
+          }, 10000);
+        });
+      }
+
+      // ============================================
+      // Model selector
+      // ============================================
+      // Dropdown next to the send button. Tries to populate from the live
+      // /v1/models catalog (fetched via the main thread, no CORS); falls
+      // back to the hardcoded MODELS list if the catalog is unreachable.
+      // Selection persists via the clientStorage bridge.
+      var modelSelect = null;
+
+      function populateModelSelector(ids) {
+        if (!modelSelect) return;
+        // Filter to chat-completions ids (the docs split models between
+        // /chat/completions and /messages; the dropdown only makes sense
+        // for chat-completions since that's what callOpencode() uses).
+        var validIds = ids.filter(function (id) {
+          return CHAT_COMPLETIONS_MODEL_IDS.has(id);
+        });
+        if (validIds.length === 0) {
+          // /v1/models returned nothing usable — keep what we already have
+          return;
+        }
+        // Remember the current selection so we can re-apply it
+        var currentId = MODEL;
+        // Clear and re-fill
+        modelSelect.innerHTML = "";
+        validIds.forEach(function (id) {
+          var opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = id;
+          if (id === currentId) opt.selected = true;
+          modelSelect.appendChild(opt);
+        });
+        console.log(
+          "[PromptToFigma] Model dropdown populated with " +
+            validIds.length +
+            " chat-completions models from live catalog",
+        );
+      }
+
+      function buildModelSelector() {
+        var bar = document.querySelector(".input-wrapper");
+        if (!bar) return null;
+
+        var select = document.createElement("select");
+        select.id = "modelSelect";
+        select.title = "Choose OpenCode Go model";
+        select.style.cssText =
+          "background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; height: 32px; cursor: pointer; max-width: 130px;";
+
+        // Seed with the hardcoded list (small, curated for JSON generation)
+        // so the user has something to pick even if /v1/models is down.
+        MODELS.forEach(function (m) {
+          var opt = document.createElement("option");
+          opt.value = m.id;
+          opt.textContent = m.id;
+          if (m.id === MODEL) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener("change", function () {
+          var id = select.value;
+          MODEL = id;
+          setModelPref(id)
+            .then(function () {
+              console.log("[PromptToFigma] Model changed to:", id);
+            })
+            .catch(function (e) {
+              console.error("[PromptToFigma] Failed to persist model:", e);
+            });
+        });
+
+        // Insert before the send button
+        var send = document.getElementById("sendBtn");
+        if (send && send.parentNode === bar) {
+          bar.insertBefore(select, send);
+        } else {
+          bar.appendChild(select);
+        }
+        modelSelect = select;
+        return select;
+      }
+
+      // Whitelist of valid chat-completions model ids. Used to filter the
+      // /v1/models response so the dropdown only shows models we can
+      // actually call via /chat/completions.
+      var CHAT_COMPLETIONS_MODEL_IDS = new Set([
+        "glm-5.1",
+        "glm-5",
+        "kimi-k2.5",
+        "kimi-k2.6",
+        "deepseek-v4-pro",
+        "deepseek-v4-flash",
+        "mimo-v2.5",
+        "mimo-v2.5-pro",
+      ]);
+
+      buildModelSelector();
+
+      // Best-effort: refresh the dropdown from the live /v1/models catalog.
+      // Non-blocking — if it fails, the user still has the hardcoded list.
+      listModelsBridge()
+        .then(function (ids) {
+          if (Array.isArray(ids) && ids.length > 0) {
+            populateModelSelector(ids);
+          }
+        })
+        .catch(function (e) {
+          console.warn(
+            "[PromptToFigma] Could not refresh model list from /v1/models:",
+            e.message,
+          );
+        });
+
       renderMessages();
+      console.log("[PromptToFigma] All event listeners registered, UI ready");
     </script>
   </body>
 </html>
